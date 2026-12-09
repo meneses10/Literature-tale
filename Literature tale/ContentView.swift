@@ -1,25 +1,120 @@
-//
-//  ContentView.swift
-//  Literature tale
-//
-//  Created by Carlos Eduardo de Sousa Meneses on 07/12/26.
-//
-//sadsadsadsadadsa
-
 import SwiftUI
 
 struct ContentView: View {
+    @State var estaMudo: Bool = false
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            //Background da tela
+            GeometryReader { geo in
+                let altura = geo.size.height
+                let largura = geo.size.width
+
+                ZStack {
+                    Image("Tela de início")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: largura, height: altura)
+
+                    Image("Lousa")
+                        .position(x: largura * 0.5, y: altura * 0.46)
+                    Image("Janela")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: largura * 0.145, height: altura * 0.41)
+                        .position(x: largura * 0.075, y: altura * 0.44)
+
+                    Image("Livros")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: largura * 0.14, height: altura * 0.53)
+                        .position(x: largura * 0.95, y: altura * 0.48)
+
+                    // iPad + texto dentro da lousa
+                    VStack(spacing: 10) {
+                        Ipad()
+                        Text("Use this app in landscape right orientation.")
+                            .bold()
+                            .foregroundColor(.white)
+                            .font(.system(size: 22))
+                            .multilineTextAlignment(.center)
+                    }
+                    .position(x: largura * 0.5, y: altura * 0.46)
+
+                    // Botões lado a lado embaixo da lousa
+                    HStack(spacing: 40) {
+                        Button {
+                            estaMudo.toggle()
+                        } label: {
+                            Text("Continue")
+                                .font(.system(size: 28, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 220, height: 60)
+                                .background(estaMudo ? Color.gray : Color.corFonteInicio,
+                                            in: Capsule())
+                                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+                        }
+
+                        Button {
+                            estaMudo.toggle()
+                        } label: {
+                            Text("About me")
+                                .font(.system(size: 28, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 220, height: 60)
+                                .background(estaMudo ? Color.gray : Color.corFonteInicio,
+                                            in: Capsule())
+                                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+                        }
+                    }
+                    .position(x: largura * 0.5, y: altura * 0.73)
+                }
+            }
+            .ignoresSafeArea()
         }
-        .padding()
     }
 }
 
-#Preview {
+// iPad desenhado que gira de pé para deitado
+struct Ipad: View {
+    @State private var girar = false
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 24)
+            .fill(
+                LinearGradient(
+                    colors: [
+                        Color(red: 1.0, green: 0.82, blue: 0.65).opacity(0.01),
+                        Color(red: 1.0, green: 0.76, blue: 0.60).opacity(0.01),
+                        Color(red: 1.0, green: 0.72, blue: 0.55).opacity(0.01)
+                    ],
+                    startPoint: .bottom,
+                    endPoint: .top)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 24)
+                    .stroke(.white, lineWidth: 6)
+            )
+            .overlay(alignment: .bottom) {
+                Capsule()
+                    .fill(.white)
+                    .frame(width: 40, height: 5)
+                    .padding(.bottom, 12)
+            }
+            .frame(width: 160, height: 160)
+            .rotationEffect(.degrees(girar ? 90 : 0))
+            .frame(width: 200, height: 200)
+            .shadow(color: .black.opacity(0.1), radius: 10, y: 6)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 1.2)
+                    .delay(0.5)
+                    .repeatForever(autoreverses: true)) {
+                        girar = true
+                    }
+            }
+    }
+}
+
+#Preview(traits: .landscapeRight) {
     ContentView()
 }
