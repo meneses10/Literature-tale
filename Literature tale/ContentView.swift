@@ -18,17 +18,21 @@ struct ContentView: View {
 
                     Image("Lousa")
                         .position(x: largura * 0.5, y: altura * 0.46)
+                        .accessibilityHidden(true)
+
                     Image("Janela")
                         .resizable()
                         .scaledToFit()
                         .frame(width: largura * 0.145, height: altura * 0.41)
                         .position(x: largura * 0.075, y: altura * 0.44)
+                        .accessibilityHidden(true)
 
                     Image("Livros")
                         .resizable()
                         .scaledToFit()
                         .frame(width: largura * 0.14, height: altura * 0.53)
                         .position(x: largura * 0.95, y: altura * 0.48)
+                        .accessibilityHidden(true)
 
                     // iPad + texto dentro da lousa
                     VStack(spacing: 10) {
@@ -75,7 +79,7 @@ struct ContentView: View {
     }
 }
 
-// iPad desenhado que gira de pé para deitado
+// Struct do Ipad para depois ser usada na Content View
 struct Ipad: View {
     @State private var girar = false
 
