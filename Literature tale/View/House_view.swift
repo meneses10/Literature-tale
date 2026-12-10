@@ -4,11 +4,12 @@ struct House_view: View {
     // Fica true quando o diálogo acaba e leva para a próxima cena
     @State private var irParaProximaCena = false
 
-    // Falas desta cena. Para adicionar uma fala nova, é só acrescentar uma linha aqui.
+    // Falas desta cena. Para adicionar uma fala nova, é só acrescentar uma linha aqui:
+    // .edu("...") para o Edu (bolinha amarela, esquerda) e .pai("...") para o pai (bolinha vermelha, direita).
     private let falas: [Fala] = [
-        Fala(personagem: "Sunny", texto: "Hi! Welcome to my house."),
-        Fala(personagem: "Sunny", texto: "I love reading here, next to the window."),
-        Fala(personagem: "Sunny", texto: "Let's go to school? Tap the button to continue.")
+        .edu("I still don't believe my teacher gave me this book."),
+        .edu("I think I'll give this book to someone else."),
+        .pai("That's a waste of time...")
     ]
 
     var body: some View {
@@ -60,11 +61,12 @@ struct House_view: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
 
-                // Personagem (bolinha amarela) + balão de fala
+                // Edu (esquerda) e o pai (direita) + balão de fala
                 Dialogo(falas: falas) {
                     irParaProximaCena = true
                 }
-                .position(x: largura * 0.3, y: altura * 0.72)
+                .frame(width: largura * 0.85)
+                .position(x: largura * 0.5, y: altura * 0.7)
             }
         }
         .ignoresSafeArea()

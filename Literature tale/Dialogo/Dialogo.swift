@@ -1,17 +1,19 @@
 import SwiftUI
 
-// Diálogo reutilizável: personagem + balão de fala + botão de avançar no canto do balão.
-// Ao tocar no botão, passa para a próxima fala. Depois da última, chama `aoTerminar`
-// (é ali que você muda de cena).
+// Diálogo reutilizável com vários personagens na tela ao mesmo tempo.
+// Cada personagem fica no lado dele (esquerda ou direita). O balão aparece do lado
+// de quem está falando, com o rabinho apontando para ele, e quem fala dá um pulinho.
+// Ao tocar no botão do canto do balão, passa para a próxima fala. Depois da última,
+// chama `aoTerminar` (é ali que você muda de cena).
 //
 // Uso em qualquer tela:
 //     Dialogo(falas: minhasFalas) {
 //         irParaProximaCena = true
 //     }
-//     .position(x: largura * 0.3, y: altura * 0.75)
+//     .frame(width: largura * 0.85)
+//     .position(x: largura * 0.5, y: altura * 0.7)
 struct Dialogo: View {
     let falas: [Fala]
-    var corPersonagem: Color = .yellow
     let aoTerminar: () -> Void
 
     @State private var indice = 0
@@ -20,22 +22,52 @@ struct Dialogo: View {
 
     private var ehUltima: Bool { indice >= falas.count - 1 }
 
+    // Todos os personagens que aparecem nas falas, sem repetir, na ordem em que aparecem
+    private var personagens: [Personagem] {
+        var lista: [Personagem] = []
+        for fala in falas where !lista.contains(fala.personagem) {
+            lista.append(fala.personagem)
+        }
+        return lista
+    }
+
     var body: some View {
         if falas.isEmpty {
             EmptyView()
         } else {
-            HStack(alignment: .bottom, spacing: 0) {
-                PersonagemBolinha(cor: corPersonagem)
-                    // Pulinho quando troca de fala (desligado com Reduce Motion)
-                    .offset(y: pulando ? -14 : 0)
-                    .animation(.spring(response: 0.25, dampingFraction: 0.5), value: pulando)
+            let falaAtual = falas[indice]
+            let naEsquerda = falaAtual.personagem.lado == .esquerda
 
-                BalaoDeFala(fala: falas[indice], ehUltima: ehUltima, avancar: avancar)
-                    .padding(.bottom, 70)
+            VStack(alignment: naEsquerda ? .leading : .trailing, spacing: 18) {
+                BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
+                    // Afasta o balão da borda para o rabinho apontar para a bolinha
+                    .padding(naEsquerda ? Edge.Set.leading : Edge.Set.trailing, 70)
+
+                HStack(alignment: .bottom) {
+                    // Personagens da esquerda
+                    ForEach(personagens.filter { $0.lado == .esquerda }, id: \.self) { p in
+                        bolinha(p, falando: p == falaAtual.personagem)
+                    }
+                    Spacer()
+                    // Personagens da direita
+                    ForEach(personagens.filter { $0.lado == .direita }, id: \.self) { p in
+                        bolinha(p, falando: p == falaAtual.personagem)
+                    }
+                }
             }
+            .frame(maxWidth: .infinity, alignment: naEsquerda ? .leading : .trailing)
             // Toque mágico do VoiceOver (dois dedos, dois toques) também avança
             .accessibilityAction(.magicTap) { avancar() }
         }
+    }
+
+    private func bolinha(_ p: Personagem, falando: Bool) -> some View {
+        PersonagemBolinha(personagem: p)
+            // Quem não está falando fica mais apagado
+            .opacity(falando ? 1 : 0.55)
+            // Pulinho de quem fala (desligado com Reduce Motion)
+            .offset(y: falando && pulando ? -16 : 0)
+            .animation(.spring(response: 0.25, dampingFraction: 0.5), value: pulando)
     }
 
     private func avancar() {
@@ -44,13 +76,18 @@ struct Dialogo: View {
             return
         }
 
-        withAnimation(.easeInOut(duration: 0.25)) {
+        // Com Reduce Motion, o balão troca de lado sem deslizar
+        if reduzirMovimento {
             indice += 1
+        } else {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                indice += 1
+            }
         }
 
         // O foco do VoiceOver fica no botão, então anunciamos a fala nova
         let nova = falas[indice]
-        AccessibilityNotification.Announcement("\(nova.personagem): \(nova.texto)").post()
+        AccessibilityNotification.Announcement("\(nova.personagem.nome): \(nova.texto)").post()
 
         if !reduzirMovimento {
             pulando = true
@@ -61,29 +98,42 @@ struct Dialogo: View {
     }
 }
 
-// O personagem de exemplo: uma bolinha amarela. Troque por uma Image depois.
+// O personagem de exemplo: uma bolinha colorida com o nome embaixo.
+// Troque o Circle por uma Image quando tiver o desenho.
 struct PersonagemBolinha: View {
-    var cor: Color = .yellow
+    let personagem: Personagem
 
     var body: some View {
-        Circle()
-            .fill(cor)
-            .overlay(Circle().stroke(.black.opacity(0.25), lineWidth: 3))
-            .frame(width: 110, height: 110)
-            .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
-            .accessibilityHidden(true)
+        VStack(spacing: 6) {
+            Circle()
+                .fill(personagem.cor)
+                .overlay(Circle().stroke(.black.opacity(0.25), lineWidth: 3))
+                .frame(width: 110, height: 110)
+                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+
+            Text(personagem.nome)
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 4)
+                .background(.black.opacity(0.45), in: Capsule())
+        }
+        // O nome já é lido junto com a fala no balão
+        .accessibilityHidden(true)
     }
 }
 
-// O balão: nome + texto, rabinho apontando para o personagem, botão no canto inferior direito.
+// O balão: nome + texto, rabinho apontando para quem fala, botão no canto inferior direito.
 struct BalaoDeFala: View {
     let fala: Fala
     let ehUltima: Bool
     let avancar: () -> Void
 
+    private var naEsquerda: Bool { fala.personagem.lado == .esquerda }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(fala.personagem)
+            Text(fala.personagem.nome)
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(Color.corFonteInicio)
 
@@ -100,14 +150,16 @@ struct BalaoDeFala: View {
         .padding(.top, 22)
         .padding(.bottom, 52) // espaço para o botão no canto
         .frame(width: 520, alignment: .leading)
-        .background(alignment: .bottomLeading) {
-            ZStack(alignment: .bottomLeading) {
+        .background {
+            ZStack(alignment: naEsquerda ? .bottomLeading : .bottomTrailing) {
                 RoundedRectangle(cornerRadius: 28)
                     .fill(.white)
                 RabinhoDoBalao()
                     .fill(.white)
                     .frame(width: 40, height: 34)
-                    .offset(x: -22, y: 10)
+                    // Espelha o rabinho quando quem fala está na direita
+                    .scaleEffect(x: naEsquerda ? 1 : -1)
+                    .offset(x: naEsquerda ? -22 : 22, y: 10)
             }
             .shadow(color: .black.opacity(0.18), radius: 10, y: 5)
         }
@@ -121,7 +173,7 @@ struct BalaoDeFala: View {
             }
             .padding(12)
             .accessibilityLabel(ehUltima ? "Continue" : "Next line")
-            .accessibilityHint(ehUltima ? "Goes to the next scene" : "Shows what the character says next")
+            .accessibilityHint(ehUltima ? "Goes to the next scene" : "Shows the next line of the conversation")
         }
     }
 }
@@ -142,10 +194,11 @@ struct RabinhoDoBalao: Shape {
     ZStack {
         Color.gray.opacity(0.3).ignoresSafeArea()
         Dialogo(falas: [
-            Fala(personagem: "Sunny", texto: "Hi! Welcome to my house."),
-            Fala(personagem: "Sunny", texto: "Tap the arrow to keep talking with me.")
+            .edu("I still don't believe my teacher gave me this book."),
+            .pai("That's a waste of time...")
         ]) {
             print("Fim do diálogo")
         }
+        .frame(width: 1000)
     }
 }
