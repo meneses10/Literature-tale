@@ -12,53 +12,49 @@ struct House_view: View {
     ]
 
     var body: some View {
+        // Sem NavigationStack aqui: a House_view já está dentro do NavigationStack
+        // da ContentView, então o .navigationDestination lá embaixo usa o stack de lá.
         GeometryReader { geo in
             let largura = geo.size.width
             let altura = geo.size.height
-            
+
             ZStack {
-                Image("Sala_moderna")
+                Image("Casa_atual")
                     .resizable()
                     .scaledToFill()
                     .frame(width: largura, height: altura)
                     .clipped()
                     .accessibilityHidden(true)
-                
+
                 Image("Janela2")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: largura * 0.28, height: altura * 0.27)
-                    .position(x: largura * 0.385, y: altura * 0.43)
+                    .frame(width: largura * 0.28, height: altura * 0.261)
+                    .position(x: largura * 0.384, y: altura * 0.431)
                     .accessibilityHidden(true)
-                
-                Image("Quadro_arte2")
+
+                Image("Arte1") // quadro pequeno
                     .resizable()
                     .scaledToFit()
                     .frame(width: largura * 0.083, height: altura * 0.072)
-                    .position(x: largura * 0.742, y: altura * 0.374)
+                    .position(x: largura * 0.742, y: altura * 0.378)
                     .accessibilityHidden(true)
-                
-                Image("Quadro_arte")
+
+                Image("Arte2") // quadro grande
                     .resizable()
                     .scaledToFit()
-                    .frame(width: largura * 0.103, height: altura * 0.14)
-                    .position(x: largura * 0.86, y: altura * 0.372)
+                    .frame(width: largura * 0.103, height: altura * 0.139)
+                    .position(x: largura * 0.861, y: altura * 0.375)
                     .accessibilityHidden(true)
-                
+
                 Image("Tapete")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: largura * 0.2, height: altura * 0.175)
-                    .position(x: largura * 0.82, y: altura * 0.898)
-                    .accessibilityHidden(true)
-                Image("Raio_sol")
-                    .resizable()
-                    .frame(width: largura * 0.67, height: altura * 0.70)
-                    .position(x: largura * 0.587, y: altura * 0.66)
-                    .allowsHitTesting(false)
+                    .frame(width: largura * 0.20, height: altura * 0.174)
+                    .position(x: largura * 0.783, y: altura * 0.90)
                     .accessibilityHidden(true)
 
-                // Personagem + balão de fala
+                // Personagem (bolinha amarela) + balão de fala
                 Dialogo(falas: falas) {
                     irParaProximaCena = true
                 }
@@ -66,8 +62,7 @@ struct House_view: View {
             }
         }
         .ignoresSafeArea()
-        // Sem NavigationStack aqui: a House_view já está dentro do NavigationStack
-        // da ContentView, então este destino usa o stack de lá.
+        // Quando a última fala termina, vai para a próxima cena
         .navigationDestination(isPresented: $irParaProximaCena) {
             High_school_view()
         }

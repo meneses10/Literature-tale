@@ -1,13 +1,13 @@
 import SwiftUI
-//aa
+
 struct ContentView: View {
     @State var estaMudo: Bool = false
     @State var mostrarAboutMe: Bool = false
+    @State var mostrarCasa: Bool = false
     @Environment(\.accessibilityReduceMotion) var reduzirMovimento
 
     var body: some View {
         NavigationStack {
-            //Background da tela
             GeometryReader { geo in
                 let altura = geo.size.height
                 let largura = geo.size.width
@@ -54,8 +54,9 @@ struct ContentView: View {
 
                         // Botões lado a lado embaixo da lousa
                         HStack(spacing: 40) {
+                            // Só este botão leva para a House_view
                             Button {
-                                estaMudo.toggle()
+                                mostrarCasa = true
                             } label: {
                                 Text("Continue")
                                     .font(.system(size: 28, weight: .semibold))
@@ -120,6 +121,10 @@ struct ContentView: View {
                 }
             }
             .ignoresSafeArea()
+            // Abre a House_view quando o Continue é tocado
+            .navigationDestination(isPresented: $mostrarCasa) {
+                House_view()
+            }
         }
     }
 }
