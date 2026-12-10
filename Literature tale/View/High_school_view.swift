@@ -9,15 +9,23 @@ struct High_school_view: View {
             ZStack {
                 // Fundo preto: evita as faixas brancas nas bordas
                 Color.black
-
-                // Exporte a sala do Figma SEM os efeitos e salve como "High_school"
-                Image("High_school")
+                Image("Ensino_medio")
                     .resizable()
                     .scaledToFill()
                     .frame(width: largura, height: altura)
                     .clipped()
                     .accessibilityHidden(true)
                     .efeitoCRT()
+                
+                Image("Lousa_preto_branco")
+                    .position(x:largura * 0.49 , y: altura * 0.43)
+                
+                Text("OPEN YOUR BOOKS")
+                    .position(x:largura * 0.49 , y: altura * 0.36)
+                    .font(.system(size: 28))
+                    .bold()
+                Image("Livro_antigamente")
+                    .position(x:largura * 0.49 , y: altura * 0.43)
             }
         }
         .ignoresSafeArea()
