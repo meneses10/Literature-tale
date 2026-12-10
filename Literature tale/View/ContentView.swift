@@ -2,6 +2,8 @@ import SwiftUI
 //aa
 struct ContentView: View {
     @State var estaMudo: Bool = false
+    @State var mostrarAboutMe: Bool = false
+    @Environment(\.accessibilityReduceMotion) var reduzirMovimento
 
     var body: some View {
         NavigationStack {
@@ -9,69 +11,112 @@ struct ContentView: View {
             GeometryReader { geo in
                 let altura = geo.size.height
                 let largura = geo.size.width
+                // Quanto a lousa (549 x 287) precisa crescer para ocupar a tela toda
+                let zoom = max(largura / 549, altura / 287)
+                // Centro da lousa: o zoom acontece a partir desse ponto
+                let centroDaLousa = UnitPoint(x: 0.5, y: 0.46)
 
                 ZStack {
-                    Image("Tela de início")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: largura, height: altura)
+                    ZStack {
+                        Image("Tela de início")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: largura, height: altura)
 
-                    Image("Lousa")
+                        Image("Lousa")
+                            .position(x: largura * 0.5, y: altura * 0.46)
+                            .accessibilityHidden(true)
+
+                        Image("Janela")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: largura * 0.145, height: altura * 0.41)
+                            .position(x: largura * 0.075, y: altura * 0.44)
+                            .accessibilityHidden(true)
+
+                        Image("Livros")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: largura * 0.14, height: altura * 0.53)
+                            .position(x: largura * 0.95, y: altura * 0.48)
+                            .accessibilityHidden(true)
+
+                        // iPad + texto dentro da lousa
+                        VStack(spacing: 10) {
+                            Ipad()
+                            Text("Use this app in landscape right orientation.")
+                                .bold()
+                                .foregroundColor(.white)
+                                .font(.system(size: 22))
+                                .multilineTextAlignment(.center)
+                        }
                         .position(x: largura * 0.5, y: altura * 0.46)
-                        .accessibilityHidden(true)
 
-                    Image("Janela")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: largura * 0.145, height: altura * 0.41)
-                        .position(x: largura * 0.075, y: altura * 0.44)
-                        .accessibilityHidden(true)
+                        // Botões lado a lado embaixo da lousa
+                        HStack(spacing: 40) {
+                            Button {
+                                estaMudo.toggle()
+                            } label: {
+                                Text("Continue")
+                                    .font(.system(size: 28, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 220, height: 60)
+                                    .background(estaMudo ? Color.gray : Color.corFonteInicio,
+                                                in: Capsule())
+                                    .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+                            }
 
-                    Image("Livros")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: largura * 0.14, height: altura * 0.53)
-                        .position(x: largura * 0.95, y: altura * 0.48)
-                        .accessibilityHidden(true)
-
-                    // iPad + texto dentro da lousa
-                    VStack(spacing: 10) {
-                        Ipad()
-                        Text("Use this app in landscape right orientation.")
-                            .bold()
-                            .foregroundColor(.white)
-                            .font(.system(size: 22))
-                            .multilineTextAlignment(.center)
-                    }
-                    .position(x: largura * 0.5, y: altura * 0.46)
-
-                    // Botões lado a lado embaixo da lousa
-                    HStack(spacing: 40) {
-                        Button {
-                            estaMudo.toggle()
-                        } label: {
-                            Text("Continue")
-                                .font(.system(size: 28, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(width: 220, height: 60)
-                                .background(estaMudo ? Color.gray : Color.corFonteInicio,
-                                            in: Capsule())
-                                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+                            Button {
+                                withAnimation(.easeInOut(duration: reduzirMovimento ? 0.3 : 0.8)) {
+                                    mostrarAboutMe = true
+                                }
+                            } label: {
+                                Text("About me")
+                                    .font(.system(size: 28, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 220, height: 60)
+                                    .background(estaMudo ? Color.gray : Color.corFonteInicio,
+                                                in: Capsule())
+                                    .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+                            }
                         }
-
-                        Button {
-                            estaMudo.toggle()
-                        } label: {
-                            Text("About me")
-                                .font(.system(size: 28, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(width: 220, height: 60)
-                                .background(estaMudo ? Color.gray : Color.corFonteInicio,
-                                            in: Capsule())
-                                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
-                        }
+                        .position(x: largura * 0.5, y: altura * 0.73)
                     }
-                    .position(x: largura * 0.5, y: altura * 0.73)
+                    // Zoom na lousa (com Reduce Motion ligado, não tem zoom, só fade)
+                    .scaleEffect(mostrarAboutMe && !reduzirMovimento ? zoom : 1, anchor: centroDaLousa)
+                    .allowsHitTesting(!mostrarAboutMe)
+                    .accessibilityHidden(mostrarAboutMe)
+
+                    // A lousa vira a About me
+                    if mostrarAboutMe {
+                        About_me_view()
+                            .overlay(alignment: .topLeading) {
+                                Button {
+                                    withAnimation(.easeInOut(duration: reduzirMovimento ? 0.3 : 0.8)) {
+                                        mostrarAboutMe = false
+                                    }
+                                } label: {
+                                    Label("Back", systemImage: "chevron.left")
+                                        .font(.system(size: 24, weight: .semibold))
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 20)
+                                        .frame(height: 50)
+                                        .background(Color.corFonteInicio, in: Capsule())
+                                }
+                                .padding(.top, 40)
+                                .padding(.leading, 40)
+                            }
+                            // Gesto de voltar do VoiceOver (esfregar com dois dedos)
+                            .accessibilityAction(.escape) {
+                                withAnimation(.easeInOut(duration: reduzirMovimento ? 0.3 : 0.8)) {
+                                    mostrarAboutMe = false
+                                }
+                            }
+                            .transition(reduzirMovimento
+                                        ? .opacity
+                                        : .opacity.combined(with: .scale(scale: 1 / zoom, anchor: centroDaLousa)))
+                            .zIndex(1)
+                    }
                 }
             }
             .ignoresSafeArea()
