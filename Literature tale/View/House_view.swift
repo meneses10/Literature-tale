@@ -17,41 +17,47 @@ struct House_view: View {
         GeometryReader { geo in
             let largura = geo.size.width
             let altura = geo.size.height
-
+            
             ZStack {
-                Image("Casa_atual")
+                Image("Sala_moderna")
                     .resizable()
                     .scaledToFill()
                     .frame(width: largura, height: altura)
                     .clipped()
                     .accessibilityHidden(true)
-
+                
                 Image("Janela2")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: largura * 0.28, height: altura * 0.261)
-                    .position(x: largura * 0.384, y: altura * 0.431)
+                    .frame(width: largura * 0.28, height: altura * 0.27)
+                    .position(x: largura * 0.385, y: altura * 0.43)
                     .accessibilityHidden(true)
-
-                Image("Arte1") // quadro pequeno
+                
+                Image("Quadro_arte2")
                     .resizable()
                     .scaledToFit()
                     .frame(width: largura * 0.083, height: altura * 0.072)
-                    .position(x: largura * 0.742, y: altura * 0.378)
+                    .position(x: largura * 0.742, y: altura * 0.374)
                     .accessibilityHidden(true)
-
-                Image("Arte2") // quadro grande
+                
+                Image("Quadro_arte")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: largura * 0.103, height: altura * 0.139)
-                    .position(x: largura * 0.861, y: altura * 0.375)
+                    .frame(width: largura * 0.103, height: altura * 0.14)
+                    .position(x: largura * 0.86, y: altura * 0.372)
                     .accessibilityHidden(true)
-
+                
                 Image("Tapete")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: largura * 0.20, height: altura * 0.174)
-                    .position(x: largura * 0.783, y: altura * 0.90)
+                    .frame(width: largura * 0.2, height: altura * 0.175)
+                    .position(x: largura * 0.82, y: altura * 0.898)
+                    .accessibilityHidden(true)
+                Image("Raio_sol")
+                    .resizable()
+                    .frame(width: largura * 0.67, height: altura * 0.70)
+                    .position(x: largura * 0.587, y: altura * 0.66)
+                    .allowsHitTesting(false)
                     .accessibilityHidden(true)
 
                 // Personagem (bolinha amarela) + balão de fala
