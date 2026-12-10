@@ -7,25 +7,15 @@ struct High_school_view: View {
             let altura = geo.size.height
 
             ZStack {
-                // Fundo preto: evita as faixas brancas nas bordas
                 Color.black
-                Image("Ensino_medio")
+
+                Image("High_school")
                     .resizable()
                     .scaledToFill()
                     .frame(width: largura, height: altura)
                     .clipped()
                     .accessibilityHidden(true)
                     .efeitoCRT()
-                
-                Image("Lousa_preto_branco")
-                    .position(x:largura * 0.49 , y: altura * 0.43)
-                
-                Text("OPEN YOUR BOOKS")
-                    .position(x:largura * 0.49 , y: altura * 0.36)
-                    .font(.system(size: 28))
-                    .bold()
-                Image("Livro_antigamente")
-                    .position(x:largura * 0.49 , y: altura * 0.43)
             }
         }
         .ignoresSafeArea()
