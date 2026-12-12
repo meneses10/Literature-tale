@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Cartela de abertura de cena: texto no fundo preto com efeito de filme antigo.
-/// Some sozinha depois de alguns segundos (ou com um toque) e vai para a próxima cena.
 struct Cartela_view: View {
     var texto: String = "Colégio São Luzia, 1980"
     var duracao: Double = 3.5

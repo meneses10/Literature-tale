@@ -1,17 +1,6 @@
 import SwiftUI
 
-// Diálogo reutilizável com vários personagens na tela ao mesmo tempo.
-// Cada personagem fica no lado dele (esquerda ou direita). O balão aparece do lado
-// de quem está falando, com o rabinho apontando para ele, e quem fala dá um pulinho.
-// Ao tocar no botão do canto do balão, passa para a próxima fala. Depois da última,
-// chama `aoTerminar` (é ali que você muda de cena).
-//
-// Uso em qualquer tela:
-//     Dialogo(falas: minhasFalas) {
-//         irParaProximaCena = true
-//     }
-//     .frame(width: largura * 0.85)
-//     .position(x: largura * 0.5, y: altura * 0.7)
+
 struct Dialogo: View {
     let falas: [Fala]
     let aoTerminar: () -> Void
@@ -98,8 +87,6 @@ struct Dialogo: View {
     }
 }
 
-// O personagem de exemplo: uma bolinha colorida com o nome embaixo.
-// Troque o Circle por uma Image quando tiver o desenho.
 struct PersonagemBolinha: View {
     let personagem: Personagem
 

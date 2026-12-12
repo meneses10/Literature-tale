@@ -4,8 +4,7 @@ struct House_view: View {
     // Fica true quando o diálogo acaba e leva para a próxima cena
     @State private var irParaProximaCena = false
 
-    // Falas desta cena. Para adicionar uma fala nova, é só acrescentar uma linha aqui:
-    // .edu("...") para o Edu (bolinha amarela, esquerda) e .pai("...") para o pai (bolinha vermelha, direita).
+  
     private let falas: [Fala] = [
         .edu("I still don't believe my teacher gave me this book."),
         .edu("I think I'll give this book to someone else."),
@@ -13,8 +12,7 @@ struct House_view: View {
     ]
 
     var body: some View {
-        // Sem NavigationStack aqui: a House_view já está dentro do NavigationStack
-        // da ContentView, então o .navigationDestination lá embaixo usa o stack de lá.
+     
         GeometryReader { geo in
             let largura = geo.size.width
             let altura = geo.size.height
@@ -62,7 +60,8 @@ struct House_view: View {
                     .accessibilityHidden(true)
 
                 // Edu (esquerda) e o pai (direita) + balão de fala
-                Dialogo(falas: falas) {
+                Dialogo(falas: falas) { //O primeiro falas é refêrencia ao arquivo DIALOGO com a variável Fala que 'carrega' atributos de do arquivo FALA
+                    
                     irParaProximaCena = true
                 }
                 .frame(width: largura * 0.85)
@@ -70,7 +69,6 @@ struct House_view: View {
             }
         }
         .ignoresSafeArea()
-        // Quando a última fala termina, vai para a próxima cena
         .navigationDestination(isPresented: $irParaProximaCena) {
             Cartela_view()
         }

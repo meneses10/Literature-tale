@@ -9,20 +9,23 @@ struct FundoFilme: View {
 
     var body: some View {
         GeometryReader { geo in
-            // Com Reduzir Movimento ativo a animação para (fica um quadro fixo)
-            TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: reduzirMovimento)) { contexto in
-                let tempo = reduzirMovimento
+            ZStack{
+                TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: reduzirMovimento)) { contexto in
+                    let tempo = reduzirMovimento
                     ? 0
                     : contexto.date.timeIntervalSince(inicio).truncatingRemainder(dividingBy: 3600)
-                Rectangle()
-                    .fill(.black)
-                    .colorEffect(
-                        ShaderLibrary.filmeAntigo(
-                            .float2(geo.size),
-                            .float(tempo),
-                            .float(intensidade)
+                    Rectangle()
+                        .fill(.black)
+                        .colorEffect(
+                            ShaderLibrary.filmeAntigo(
+                                .float2(geo.size),
+                                .float(tempo),
+                                .float(intensidade)
+                            )
                         )
-                    )
+                }
+                
+
             }
         }
         .ignoresSafeArea()
