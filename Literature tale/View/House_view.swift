@@ -72,7 +72,7 @@ struct House_view: View {
         .ignoresSafeArea()
         // Quando a última fala termina, vai para a próxima cena
         .navigationDestination(isPresented: $irParaProximaCena) {
-            High_school_view()
+            Cartela_view()
         }
     }
 }
