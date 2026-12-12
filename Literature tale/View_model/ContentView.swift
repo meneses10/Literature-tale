@@ -4,7 +4,7 @@ struct ContentView: View {
     @State var estaMudo: Bool = false
     @State var mostrarAboutMe: Bool = false
     @State var mostrarCasa: Bool = false
-    @Environment(\.accessibilityReduceMotion) var reduzirMovimento
+    @Environment(\.accessibilityReduceMotion) var reduzirMovimento //Acessibilidade 
 
     var body: some View {
         NavigationStack {
@@ -88,7 +88,6 @@ struct ContentView: View {
                     .allowsHitTesting(!mostrarAboutMe)
                     .accessibilityHidden(mostrarAboutMe)
 
-                    // A lousa vira a About me
                     if mostrarAboutMe {
                         About_me_view()
                             .overlay(alignment: .topLeading) {
@@ -107,7 +106,7 @@ struct ContentView: View {
                                 .padding(.top, 40)
                                 .padding(.leading, 40)
                             }
-                            // Gesto de voltar do VoiceOver (esfregar com dois dedos)
+                           //Voice over na hora de voltar a tela
                             .accessibilityAction(.escape) {
                                 withAnimation(.easeInOut(duration: reduzirMovimento ? 0.3 : 0.8)) {
                                     mostrarAboutMe = false
