@@ -1,9 +1,28 @@
-import Foundation
+import SwiftUI
 
-// Uma fala de um personagem.
-// Para criar um diálogo, faça uma lista: [Fala(personagem: "...", texto: "..."), ...]
-struct Fala: Identifiable, Hashable {
+enum Lado {
+    case esquerda
+    case direita
+}
+
+struct Personagem: Hashable {
+    let nome: String
+    let cor: Color
+    let lado: Lado
+
+    static let edu = Personagem(nome: "Edu", cor: .yellow, lado: .esquerda)
+    static let pai = Personagem(nome: "Dad", cor: .red, lado: .direita)
+}
+struct Fala: Identifiable {
     let id = UUID()
-    let personagem: String
+    let personagem: Personagem
     let texto: String
+
+    static func edu(_ texto: String) -> Fala {
+        Fala(personagem: .edu, texto: texto)
+    }
+
+    static func pai(_ texto: String) -> Fala {
+        Fala(personagem: .pai, texto: texto)
+    }
 }
