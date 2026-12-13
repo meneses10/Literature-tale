@@ -1,7 +1,8 @@
 import SwiftUI
 
-struct High_school_view: View {
+struct High_school: View {
     @State private var irParaProximaCena = false
+    @State private var dialogoFinal = false
     @Environment(\.accessibilityReduceMotion) var reduzirMovimento
     @State private var zoomLousa: Bool = false
     private let fala_personagem:[Fala] = [
@@ -12,7 +13,7 @@ struct High_school_view: View {
         GeometryReader { geo in
             let largura = geo.size.width
             let altura = geo.size.height
-
+            
             ZStack {
                 Color.black
                 Image("High_school")
@@ -32,17 +33,20 @@ struct High_school_view: View {
                 .frame(width: largura * 0.85)
                 .position(x: largura * 0.5, y: altura * 0.7)
                 if zoomLousa{
-                    Explain_book_view()
-
-//                    }
+                    ExplainBook(livro: .Cortico, narrator: Narrator()){
+                        withAnimation(.easeInOut(duration: 0.8)) {
+                            zoomLousa = false
+                            dialogoFinal = true
+                        }
+                                          }
+                    }
+                    
                 }
-                
             }
+            .ignoresSafeArea()
         }
-        .ignoresSafeArea()
     }
-}
-
-#Preview(traits: .landscapeRight) {
-    High_school_view()
-}
+    
+    #Preview(traits: .landscapeRight) {
+        High_school()
+    }

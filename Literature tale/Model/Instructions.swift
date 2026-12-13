@@ -17,8 +17,17 @@ enum Instructions{
         Do not use lists, titles, markdown or emojis.
         Only say things you are sure about the book.
 """
-    
+    //Instruçõs sobre o livro O cortiço(livro do pai)
     static func pedido_IA(sobre livro: Livro) -> String {
+        """
+Explain about the book \(livro.title) by \(livro.author)to a 10-year old:
+  what the story is about and why it is worth reading. Explain too about how We can 
+use this book for to improve us view of World about all things
+for.
+"""
+    }
+    //Instruçõs sobre o livro Alienista(livro da mãe)
+    static func pedido_IA2(sobre livro: Livro) -> String {
         """
 Explain about the book \(livro.title) by \(livro.author)to a 10-year old:
   what the story is about and why it is worth reading. Explain too about how We can 
