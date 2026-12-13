@@ -36,7 +36,7 @@ struct Cartela_view: View {
             irParaProximaCena = true
         }
         .navigationDestination(isPresented: $irParaProximaCena) {
-            High_school_view()
+            High_school()
         }
     }
 }
