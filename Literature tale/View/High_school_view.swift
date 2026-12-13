@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct High_school: View {
+struct High_school_view: View {
     @State private var irParaProximaCena = false
     @State private var dialogoFinal = false
     @Environment(\.accessibilityReduceMotion) var reduzirMovimento
@@ -48,5 +48,5 @@ struct High_school: View {
     }
     
     #Preview(traits: .landscapeRight) {
-        High_school()
+        High_school_view()
     }

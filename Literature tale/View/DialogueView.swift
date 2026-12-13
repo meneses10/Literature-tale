@@ -1,0 +1,76 @@
+import SwiftUI
+struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
+    let background: String
+    let lines: [Fala]
+    let decoration: (CGSize) -> Decoration
+    let nextScene: () -> Destination
+    let hasNextScene: Bool
+
+    @State private var goToNextScene = false
+
+    init(background: String,
+         lines: [Fala],
+         @ViewBuilder decoration: @escaping (CGSize) -> Decoration,
+         @ViewBuilder nextScene: @escaping () -> Destination) {
+        self.background = background
+        self.lines = lines
+        self.decoration = decoration
+        self.nextScene = nextScene
+        self.hasNextScene = true
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            let height = geo.size.height
+
+            ZStack {
+                // 1. Fundo
+                Image(background)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: width, height: height)
+                    .clipped()
+                    .accessibilityHidden(true)
+
+                // 2. Objetos próprios de cada cena (decorativos: o VoiceOver pula)
+                decoration(geo.size)
+                    .accessibilityHidden(true)
+
+                // 3. Personagens + balão de fala
+                Dialogo(falas: lines) {
+                    if hasNextScene {
+                        goToNextScene = true
+                    }
+                }
+                .frame(width: width * 0.85)
+                .position(x: width * 0.5, y: height * 0.7)
+            }
+        }
+        .ignoresSafeArea()
+        .navigationDestination(isPresented: $goToNextScene) {
+            nextScene()
+        }
+    }
+}
+
+// Atalho para cenas só com fundo e falas, sem objetos e sem próxima cena
+// (ex.: a última cena da história).
+extension Dialogue_scene_view where Decoration == EmptyView, Destination == EmptyView {
+    init(background: String, lines: [Fala]) {
+        self.background = background
+        self.lines = lines
+        self.decoration = { _ in EmptyView() }
+        self.nextScene = { EmptyView() }
+        self.hasNextScene = false
+    }
+}
+
+#Preview(traits: .landscapeRight) {
+    NavigationStack {
+        Dialogue_scene_view(background: "Casa_atual", lines: [
+            .edu("Hi, Dad!"),
+            .pai("Hi, Edu!")
+        ])
+    }
+}

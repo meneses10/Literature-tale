@@ -42,7 +42,6 @@ struct Cartela_view: View {
 }
 
 #Preview(traits: .landscapeRight) {
-    // O NavigationStack fica só no Preview, para testar a troca de cena
     NavigationStack {
         Cartela_view()
     }
