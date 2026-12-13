@@ -61,7 +61,6 @@ struct House_view: View {
 
                 // Edu (esquerda) e o pai (direita) + balão de fala
                 Dialogo(falas: falas) { //O primeiro falas é refêrencia ao arquivo DIALOGO com a variável Fala que 'carrega' atributos de do arquivo FALA
-                    
                     irParaProximaCena = true
                 }
                 .frame(width: largura * 0.85)

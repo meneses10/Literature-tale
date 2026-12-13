@@ -16,18 +16,21 @@ final class Narrator{
         text = ""
         finished = false
         
-   
+        
         if Authentication.estaDisponivel, #available(iOS 26, *) {
             do {
-                // Uma sessão nova para cada explicação, com as instruções da professora
+                let modelo = SystemLanguageModel(guardrails: .permissiveContentTransformations)
+                
                 let sessao = LanguageModelSession(instructions: Instructions.Behavior_IA)
                 
-            
+                
                 let fluxo = sessao.streamResponse(to: Instructions.pedido_IA(sobre: livro))
+                
                 for try await parcial in fluxo {
                     text = parcial.content
                 }
-            } catch {
+            }
+            catch{
                 print("NarradorIA: erro ao gerar explicação: \(error)")
                 text = ""
             }

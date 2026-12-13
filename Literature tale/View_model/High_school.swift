@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct High_schow: View {
+struct High_school: View {
     // As três partes da cena, em ordem
     private enum Fase {
         case dialogoInicio  // 1. conversa com o pai
@@ -99,5 +99,5 @@ struct High_schow: View {
 }
 
 #Preview(traits: .landscapeRight) {
-    High_schow()
+    High_school()
 }

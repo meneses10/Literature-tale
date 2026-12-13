@@ -22,7 +22,8 @@ enum Instructions{
         """
 Explain about the book \(livro.title) by \(livro.author)to a 10-year old:
   what the story is about and why it is worth reading. Explain too about how We can 
-use this book for to improve us view of World about all things
+use this book for to improve us view of World about all things. The explanation can't has 
+contain sensitive or unsafe content.
 for.
 """
     }
