@@ -1,31 +1,29 @@
 import SwiftUI
+ 
 
-/// Cartela clara (papel antigo): textos que vão trocando no meio da tela e um botão de play embaixo.
-/// Cada toque no play mostra o próximo texto. Depois do último, vai para a próxima cena.
 struct Cartela_papel_view: View {
     @State private var indice = 0
     @State private var textoVisivel = false
     @State private var irParaProximaCena = false
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
-
-    // Os textos, em ordem. Para acrescentar outro, é só colocar mais uma linha aqui.
-    private let textInTransition: [String] = [
+ 
+        private let textInTransition: [String] = [
         "Tempos atuais",
         "Street Rui Monte, 227"
     ]
-
+ 
     // true quando está mostrando o último texto da lista
     private var ehUltimo: Bool { indice >= textInTransition.count - 1 }
-
+ 
     var body: some View {
         GeometryReader { geo in
             let largura = geo.size.width
             let altura = geo.size.height
-
+ 
             ZStack {
                 // Fica fora do texto, então não muda quando o texto troca
                 FundoPapel()
-
+ 
                 Text(textInTransition[indice])
                     .font(.custom("Baskerville", size: largura * 0.042, relativeTo: .largeTitle))
                     .foregroundStyle(.black.opacity(0.88))
@@ -36,7 +34,7 @@ struct Cartela_papel_view: View {
                     .opacity(textoVisivel ? 1 : 0)
                     .position(x: largura * 0.5, y: altura * 0.52)
                     .accessibilityAddTraits(.isHeader)
-
+ 
                 // Botão de play: meio transparente, para o granulado do papel aparecer através dele
                 Button(action: avancar) {
                     Image(systemName: "play.fill")
@@ -60,30 +58,31 @@ struct Cartela_papel_view: View {
             }
         }
         .navigationDestination(isPresented: $irParaProximaCena) {
-            // Troque pela próxima cena da história
-            Text("Next scene")
+            // Última cena: o quarto colorido, nos tempos atuais
+            Casa_atual_view()
         }
     }
-
+ 
     // Toque no play: mostra o próximo texto ou, se for o último, vai para a próxima cena
     private func avancar() {
         guard !ehUltimo else {
             irParaProximaCena = true
             return
         }
-
+ 
         withAnimation(.easeInOut(duration: reduzirMovimento ? 0.3 : 0.8)) {
             indice += 1
         }
-
+ 
         // O foco do VoiceOver fica no botão, então anunciamos o texto novo
         AccessibilityNotification.Announcement(textInTransition[indice]).post()
     }
 }
-
+ 
 #Preview(traits: .landscapeRight) {
     // O NavigationStack fica só no Preview, para testar a troca de cena
     NavigationStack {
         Cartela_papel_view()
     }
 }
+ 

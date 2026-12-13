@@ -10,12 +10,12 @@ struct High_school: View {
 
     @State private var fase: Fase = .dialogoInicio
     @State private var narrador = Narrator()
+    // Fica true quando o último diálogo do YoungDad termina e leva para a transição
+    @State private var irParaProximaCena = false
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
-    // Livro explicado na lousa (troque aqui quando escolher o livro)
     private let livro = Livro.Cortico
 
-    // Falas provisórias: troque pelos textos da história
     private let falasInicio: [Fala] = [
         .younDad("This is the school where I studied, Edu."),
         .younDad("It looks so old, Dad!"),
@@ -64,7 +64,8 @@ struct High_school: View {
                         if fase == .dialogoInicio {
                             mudar(para: .lousa)
                         } else {
-                            // Fim da cena: aqui vai a próxima cena
+                            // Último diálogo do YoungDad acabou: vai para "Tempos atuais"
+                            irParaProximaCena = true
                         }
                     }
                     // O .id faz o segundo bloco começar do zero (da primeira fala)
@@ -88,6 +89,10 @@ struct High_school: View {
         }
         .ignoresSafeArea()
         .navigationBarBackButtonHidden(true)
+        // Transição de papel antigo: "Tempos atuais" → "Street Rui Monte, 227"
+        .navigationDestination(isPresented: $irParaProximaCena) {
+            Cartela_papel_view()
+        }
     }
 
     // Troca de fase com a mesma animação do zoom da About me
@@ -99,5 +104,8 @@ struct High_school: View {
 }
 
 #Preview(traits: .landscapeRight) {
-    High_school()
+    // O NavigationStack fica só no Preview, para testar a troca de cena
+    NavigationStack {
+        High_school()
+    }
 }
