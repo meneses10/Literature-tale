@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct Casa_atual_view: View {
+    @Environment(\.resetToRoot) private var resetToRoot
+
     // Falas provisórias: troque pelos textos da história.
     private let lines: [Fala] = [
         .pai("When I was a kid, a teacher showed me a book called O Cortiço."),
@@ -8,9 +10,9 @@ struct Casa_atual_view: View {
         .edu("So maybe my book isn't a waste of time after all."),
         .pai("Give it a chance, Edu. Let's read it together.")
     ]
- 
+
     var body: some View {
-        Dialogue_scene_view(background: "Casa_atual", lines: lines) { size in
+        Dialogue_scene_view(background: "Casa_atual", lines: lines, onFinish: resetToRoot) { size in
             let largura = size.width
             let altura = size.height
  

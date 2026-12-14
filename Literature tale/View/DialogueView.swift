@@ -1,13 +1,26 @@
 import SwiftUI
+
+private struct ResetToRootKey: EnvironmentKey {
+    static let defaultValue: () -> Void = {}
+}
+
+extension EnvironmentValues {
+    var resetToRoot: () -> Void {
+        get { self[ResetToRootKey.self] }
+        set { self[ResetToRootKey.self] = newValue }
+    }
+}
+
 struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
     let background: String
     let lines: [Fala]
     let decoration: (CGSize) -> Decoration
     let nextScene: () -> Destination
     let hasNextScene: Bool
- 
+    let onFinish: () -> Void
+
     @State private var goToNextScene = false
- 
+
     init(background: String,
          lines: [Fala],
          @ViewBuilder decoration: @escaping (CGSize) -> Decoration,
@@ -17,13 +30,14 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
         self.decoration = decoration
         self.nextScene = nextScene
         self.hasNextScene = true
+        self.onFinish = {}
     }
- 
+
     var body: some View {
         GeometryReader { geo in
             let width = geo.size.width
             let height = geo.size.height
- 
+
             ZStack {
                 // 1. Fundo
                 Image(background)
@@ -32,15 +46,17 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
                     .frame(width: width, height: height)
                     .clipped()
                     .accessibilityHidden(true)
- 
+
                 // 2. Objetos próprios de cada cena (decorativos: o VoiceOver pula)
                 decoration(geo.size)
                     .accessibilityHidden(true)
- 
+
                 // 3. Personagens + balão de fala
                 Dialogo(falas: lines) {
                     if hasNextScene {
                         goToNextScene = true
+                    } else {
+                        onFinish()
                     }
                 }
                 .frame(width: width * 0.85)
@@ -53,29 +69,32 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
         }
     }
 }
- 
+
 // Atalho para cenas só com fundo e falas, sem objetos e sem próxima cena
 // (ex.: a última cena da história).
 extension Dialogue_scene_view where Decoration == EmptyView, Destination == EmptyView {
-    init(background: String, lines: [Fala]) {
+    init(background: String, lines: [Fala], onFinish: @escaping () -> Void = {}) {
         self.background = background
         self.lines = lines
         self.decoration = { _ in EmptyView() }
         self.nextScene = { EmptyView() }
         self.hasNextScene = false
+        self.onFinish = onFinish
     }
 }
- 
+
 // Atalho para a última cena COM objetos: fundo, objetos e falas, sem próxima cena.
 extension Dialogue_scene_view where Destination == EmptyView {
     init(background: String,
          lines: [Fala],
+         onFinish: @escaping () -> Void = {},
          @ViewBuilder decoration: @escaping (CGSize) -> Decoration) {
         self.background = background
         self.lines = lines
         self.decoration = decoration
         self.nextScene = { EmptyView() }
         self.hasNextScene = false
+        self.onFinish = onFinish
     }
 }
  

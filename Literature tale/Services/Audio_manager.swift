@@ -5,8 +5,7 @@
 //  Created by Carlos Eduardo de Sousa Meneses on 10/12/26.
 //
 
-import Foundation
-import SoundAnalysis
+import AVFoundation
 
 class AudioManager{
     

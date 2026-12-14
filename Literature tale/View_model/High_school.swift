@@ -89,7 +89,10 @@ struct High_school: View {
         }
         .ignoresSafeArea()
         .navigationBarBackButtonHidden(true)
-        // Transição de papel antigo: "Tempos atuais" → "Street Rui Monte, 227"
+        .onAppear{
+            narrador.prepare(livro)
+        }
+       
         .navigationDestination(isPresented: $irParaProximaCena) {
             Cartela_papel_view()
         }

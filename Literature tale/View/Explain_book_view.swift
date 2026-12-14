@@ -63,9 +63,8 @@ struct ExplainBook: View {
         }
         .ignoresSafeArea()
    
-        .task {
-            await narrator.explicar(livro)
-        }
+        .onAppear { narrator.prepare(livro) }
+        
         // Com VoiceOver, lê a explicação inteira quando ela fica pronta
         .onChange(of: narrator.finished) { _, terminou in
             if terminou {
