@@ -1,10 +1,11 @@
 import SwiftUI
+import FoundationModels
 
 struct ContentView: View {
     @State var estaMudo: Bool = false
     @State var mostrarAboutMe: Bool = false
     @State var mostrarCasa: Bool = false
-    @Environment(\.accessibilityReduceMotion) var reduzirMovimento //Acessibilidade 
+    @Environment(\.accessibilityReduceMotion) var reduzirMovimento //Acessibilidade
 
     var body: some View {
         NavigationStack {
@@ -123,6 +124,17 @@ struct ContentView: View {
             // Abre a House_view quando o Continue é tocado
             .navigationDestination(isPresented: $mostrarCasa) {
                 House_view()
+            }
+            // Aquecimento da IA: pede para a Apple já carregar o modelo na memória,
+            // assim a explicação da lousa começa mais rápido. Não gera texto nem trava a tela.
+            .onAppear {
+                if Authentication.estaDisponivel, #available(iOS 26, *) {
+                    LanguageModelSession(instructions: Instructions.Behavior_IA).prewarm()
+                }
+            }
+            .environment(\.resetToRoot) {
+                mostrarCasa = false
+                mostrarAboutMe = false
             }
         }
     }
