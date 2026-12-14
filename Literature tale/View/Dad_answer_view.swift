@@ -1,15 +1,18 @@
 import SwiftUI
-
+ 
 // A resposta do pai (gerada pela IA) para a pergunta do Edu, na cena final.
 // Usa o mesmo balão com retrato do Dialogo, para parecer uma fala normal do pai,
 // mas o texto vai aparecendo aos poucos enquanto a IA escreve.
 struct Dad_answer_view: View {
     let answer: DadAnswerViewModel
     let aoTerminar: () -> Void
-
+ 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 18) {
-            // Balão do pai com o retrato (lado direito)
+        // Edu (ouvindo, mais apagado) e o balão do pai na mesma fileira, na altura do Edu
+        HStack(alignment: .bottom) {
+            PersonagemBolinha(personagem: .edu)
+                .opacity(0.55)
+            Spacer()
             PortraitBalloon(personagem: .pai, portrait: Personagem.pai.portrait ?? "Dad_portrait") {
                 if answer.answer.isEmpty {
                     ProgressView("Dad is thinking...")
@@ -38,13 +41,6 @@ struct Dad_answer_view: View {
                 }
             }
             .animation(.easeInOut, value: answer.finished)
-
-            // Edu ouvindo (mais apagado). O pai aparece só no retrato do balão.
-            HStack(alignment: .bottom) {
-                PersonagemBolinha(personagem: .edu)
-                    .opacity(0.55)
-                Spacer()
-            }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
         .accessibilityAction(.magicTap) {
@@ -58,7 +54,7 @@ struct Dad_answer_view: View {
         }
     }
 }
-
+ 
 #Preview(traits: .landscapeRight) {
     let resposta = DadAnswerViewModel()
     ZStack {
@@ -70,3 +66,4 @@ struct Dad_answer_view: View {
     }
     .onAppear { resposta.prepare(.Cortico) }
 }
+ 

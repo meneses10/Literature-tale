@@ -6,7 +6,6 @@ struct ContentView: View {
     @State var mostrarAboutMe: Bool = false
     // Controla todas as telas da história (ver Navigation/AppRouter.swift)
     @State private var router = AppRouter()
-    // Resultado do quiz e outras escolhas da criança durante a história
     @State private var progress = StoryProgress()
     @Environment(\.accessibilityReduceMotion) var reduzirMovimento //Acessibilidade
 
@@ -15,11 +14,10 @@ struct ContentView: View {
             GeometryReader { geo in
                 let altura = geo.size.height
                 let largura = geo.size.width
-                // Quanto a lousa (549 x 287) precisa crescer para ocupar a tela toda
+                
                 let zoom = max(largura / 549, altura / 287)
-                // Centro da lousa: o zoom acontece a partir desse ponto
+            
                 let centroDaLousa = UnitPoint(x: 0.5, y: 0.46)
-
                 ZStack {
                     ZStack {
                         Image("Tela de início")

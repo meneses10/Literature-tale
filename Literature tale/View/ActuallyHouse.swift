@@ -1,5 +1,5 @@
 import SwiftUI
-
+ 
 struct Casa_atual_view: View {
     // As três partes da cena final, em ordem
     private enum Phase {
@@ -7,16 +7,16 @@ struct Casa_atual_view: View {
         case dadAnswer  // 2. o pai responde (IA, ou resposta fixa)
         case ending     // 3. fala final do Edu (feliz ou surpreso, conforme o quiz)
     }
-
+ 
     @State private var phase: Phase = .dialogue
     @State private var dadAnswer = DadAnswerViewModel()
     @State private var endingLines: [Fala] = []
     @Environment(AppRouter.self) private var router
     @Environment(StoryProgress.self) private var progress
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
+ 
     private let book = Livro.Cortico
-
+ 
     // Falas provisórias: troque pelos textos da história.
     private var openingLines: [Fala] {
         [
@@ -25,7 +25,7 @@ struct Casa_atual_view: View {
             .edu(DadAnswerViewModel.question(for: book))
         ]
     }
-
+ 
     // A fala final do Edu muda com o resultado do quiz da lousa
     private func makeEndingLines() -> [Fala] {
         let eduLine: Fala = progress.didWellOnQuiz
@@ -38,7 +38,7 @@ struct Casa_atual_view: View {
             .pai("Give it a chance, Edu. Let's read it together.")
         ]
     }
-
+ 
     var body: some View {
         Dialogue_scene_view(background: "Casa_atual",
                             lines: phase == .ending ? endingLines : openingLines,
@@ -86,7 +86,9 @@ struct Casa_atual_view: View {
                         change(to: .ending)
                     }
                     .frame(width: geo.size.width * 0.85)
-                    .position(x: geo.size.width * 0.5, y: geo.size.height * 0.7)
+                    // Mesma posição do diálogo: preso embaixo, na altura do Edu
+                    .padding(.bottom, geo.size.height * 0.06)
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
                 }
                 .ignoresSafeArea()
                 .transition(.opacity)
@@ -97,7 +99,7 @@ struct Casa_atual_view: View {
         // A IA começa a pensar na resposta assim que a cena abre
         .onAppear { dadAnswer.prepare(book) }
     }
-
+ 
     // Chamado quando um bloco de falas termina
     private func advance() {
         if phase == .dialogue {
@@ -107,7 +109,7 @@ struct Casa_atual_view: View {
             router.backToStart()
         }
     }
-
+ 
     private func change(to newPhase: Phase) {
         if newPhase == .ending {
             // Monta as falas finais uma vez só, com o resultado do quiz
@@ -126,3 +128,4 @@ struct Casa_atual_view: View {
     .environment(AppRouter())
     .environment(StoryProgress())
 }
+ 

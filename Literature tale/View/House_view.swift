@@ -1,15 +1,15 @@
 import SwiftUI
-
+ 
 struct House_view: View {
     @Environment(AppRouter.self) private var router
-
+ 
   
     private let falas: [Fala] = [
         .edu("I still don't believe my teacher gave me this book."),
         .edu("I think I'll give this book to someone else."),
         .pai("That's a waste of time...")
     ]
-
+ 
     var body: some View {
      
         GeometryReader { geo in
@@ -57,19 +57,22 @@ struct House_view: View {
                     .position(x: largura * 0.587, y: altura * 0.66)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
-
+ 
                 // Edu (esquerda) e o pai (direita) + balão de fala
                 Dialogo(falas: falas) { //O primeiro falas é refêrencia ao arquivo DIALOGO com a variável Fala que 'carrega' atributos de do arquivo FALA
                     router.go(to: .schoolCard)
                 }
                 .frame(width: largura * 0.85)
-                .position(x: largura * 0.5, y: altura * 0.7)
+                // Preso embaixo da tela: a fileira do Edu e do pai não pula
+                // quando o balão muda de tamanho; o balão do Edu cresce para cima.
+                .padding(.bottom, altura * 0.06)
+                .frame(width: largura, height: altura, alignment: .bottom)
             }
         }
         .ignoresSafeArea()
     }
 }
-
+ 
 #Preview(traits: .landscapeRight) {
     // O NavigationStack fica só no Preview, para testar a troca de cena
     NavigationStack {
@@ -77,3 +80,4 @@ struct House_view: View {
     }
     .environment(AppRouter())
 }
+ 

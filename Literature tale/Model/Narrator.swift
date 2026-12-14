@@ -21,7 +21,7 @@ final class Narrator {
     // Tempo máximo esperando a PRIMEIRA palavra. Passou disso: texto reserva.
     private let timeout: Duration = .seconds(15)
     // Limite de tamanho da resposta (~150 tokens ≈ 4 frases curtas)
-    private let maxTokens = 150
+    private let maxTokens = 100
     // Criatividade da IA (0 a 1): mais baixo = mais "comportado" e parecido entre uma vez e outra
     private let temperature = 0.4
  

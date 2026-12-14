@@ -6,9 +6,18 @@
 //
 
 import FoundationModels
+import Foundation
 
 enum Authentication {
+    // true quando o código está rodando no Preview do Xcode
+    static var isRunningInPreview: Bool {
+        ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+    }
+    
     static var estaDisponivel: Bool{
+        if isRunningInPreview{
+            return false
+        }
         if #available(iOS 26, *){
             return SystemLanguageModel.default.isAvailable
         }

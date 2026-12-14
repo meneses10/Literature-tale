@@ -1,5 +1,5 @@
 import SwiftUI
-
+ 
 struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
     let background: String
     let lines: [Fala]
@@ -7,13 +7,13 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
     let nextScene: () -> Destination
     let hasNextScene: Bool
     let onFinish: () -> Void
-
+ 
     // Opcional (ver `hidingDialogue` no fim do arquivo).
     // Quando o diálogo volta a aparecer, ele começa de novo da primeira fala.
     private var dialogueHidden = false
-
+ 
     @State private var goToNextScene = false
-
+ 
     init(background: String,
          lines: [Fala],
          @ViewBuilder decoration: @escaping (CGSize) -> Decoration,
@@ -25,12 +25,12 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
         self.hasNextScene = true
         self.onFinish = {}
     }
-
+ 
     var body: some View {
         GeometryReader { geo in
             let width = geo.size.width
             let height = geo.size.height
-
+ 
             ZStack {
                 // 1. Fundo
                 Image(background)
@@ -39,11 +39,11 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
                     .frame(width: width, height: height)
                     .clipped()
                     .accessibilityHidden(true)
-
+ 
                 // 2. Objetos próprios de cada cena (decorativos: o VoiceOver pula)
                 decoration(geo.size)
                     .accessibilityHidden(true)
-
+ 
                 // 3. Personagens + balão de fala
                 if !dialogueHidden {
                     Dialogo(falas: lines) {
@@ -54,7 +54,10 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
                         }
                     }
                     .frame(width: width * 0.85)
-                    .position(x: width * 0.5, y: height * 0.7)
+                    // Preso embaixo da tela: a fileira do Edu e do pai não pula
+                    // quando o balão muda de tamanho; o balão do Edu cresce para cima.
+                    .padding(.bottom, height * 0.06)
+                    .frame(width: width, height: height, alignment: .bottom)
                     .transition(.opacity)
                 }
             }
@@ -65,7 +68,7 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
         }
     }
 }
-
+ 
 extension Dialogue_scene_view {
     // Esconde o diálogo (ex.: enquanto outra coisa aparece no lugar dele)
     func hidingDialogue(_ hidden: Bool) -> Self {
@@ -74,7 +77,7 @@ extension Dialogue_scene_view {
         return copy
     }
 }
-
+ 
 // Atalho para cenas só com fundo e falas, sem objetos e sem próxima cena
 // (ex.: a última cena da história).
 extension Dialogue_scene_view where Decoration == EmptyView, Destination == EmptyView {
@@ -87,7 +90,7 @@ extension Dialogue_scene_view where Decoration == EmptyView, Destination == Empt
         self.onFinish = onFinish
     }
 }
-
+ 
 // Atalho para a última cena COM objetos: fundo, objetos e falas, sem próxima cena.
 extension Dialogue_scene_view where Destination == EmptyView {
     init(background: String,
@@ -111,4 +114,5 @@ extension Dialogue_scene_view where Destination == EmptyView {
         ])
     }
 }
+ 
  

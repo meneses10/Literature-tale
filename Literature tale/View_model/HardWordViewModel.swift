@@ -1,10 +1,6 @@
 import FoundationModels
 import SwiftUI
 
-// ViewModel das palavras difíceis da lousa.
-// A criança toca numa palavra e aparece uma explicação curta.
-// Cada palavra é explicada uma vez só: depois fica guardada (cache).
-// Mesmo padrão do Narrator: vigia de 15 s e significado fixo se a IA falhar.
 @Observable
 final class HardWordViewModel {
     var selected: HardWord? = nil

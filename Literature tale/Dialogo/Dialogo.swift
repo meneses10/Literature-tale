@@ -1,16 +1,16 @@
 import SwiftUI
-
-
+ 
+ 
 struct Dialogo: View {
     let falas: [Fala]
     let aoTerminar: () -> Void
-
+ 
     @State private var indice = 0
     @State private var pulando = false
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
-
+ 
     private var ehUltima: Bool { indice >= falas.count - 1 }
-
+ 
     // Todos os personagens que aparecem nas falas, sem repetir, na ordem em que aparecem
     private var personagens: [Personagem] {
         var lista: [Personagem] = []
@@ -19,33 +19,45 @@ struct Dialogo: View {
         }
         return lista
     }
-
+ 
     // Quem aparece embaixo do balão. Personagens com retrato (ex.: o pai)
     // ficam de fora: eles aparecem só no balão, com o retrato ao lado.
     private var personagensDeCorpoInteiro: [Personagem] {
         personagens.filter { $0.portrait == nil }
     }
-
+ 
     var body: some View {
         if falas.isEmpty {
             EmptyView()
         } else {
             let falaAtual = falas[indice]
             let naEsquerda = falaAtual.personagem.lado == .esquerda
-
+ 
+            // Quem tem retrato (o pai) fala na mesma fileira do Edu, na altura dele.
+            // Os outros falam num balão em cima da fileira.
+            let comRetrato = falaAtual.personagem.portrait != nil
+ 
             VStack(alignment: naEsquerda ? .leading : .trailing, spacing: 18) {
-                BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
-                    // Afasta o balão da borda para o rabinho apontar para a bolinha.
-                    // O balão com retrato não precisa: o retrato já fica ao lado dele.
-                    .padding(naEsquerda ? Edge.Set.leading : Edge.Set.trailing,
-                             falaAtual.personagem.portrait == nil ? 70 : 0)
-
+                if !comRetrato {
+                    BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
+                        // Afasta o balão da borda para o rabinho apontar para a bolinha
+                        .padding(naEsquerda ? Edge.Set.leading : Edge.Set.trailing, 70)
+                }
+ 
                 HStack(alignment: .bottom) {
                     // Personagens da esquerda
                     ForEach(personagensDeCorpoInteiro.filter { $0.lado == .esquerda }, id: \.self) { p in
                         bolinha(p, falando: p == falaAtual.personagem)
                     }
+                    // Balão com retrato de quem fala na esquerda
+                    if comRetrato && naEsquerda {
+                        BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
+                    }
                     Spacer()
+                    // Balão com retrato de quem fala na direita (o pai)
+                    if comRetrato && !naEsquerda {
+                        BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
+                    }
                     // Personagens da direita
                     ForEach(personagensDeCorpoInteiro.filter { $0.lado == .direita }, id: \.self) { p in
                         bolinha(p, falando: p == falaAtual.personagem)
@@ -57,7 +69,7 @@ struct Dialogo: View {
             .accessibilityAction(.magicTap) { avancar() }
         }
     }
-
+ 
     // O desenho atual de um personagem: a última expressão que ele usou
     // até a fala atual, ou o desenho padrão dele.
     private func imagem(de p: Personagem) -> String? {
@@ -65,7 +77,7 @@ struct Dialogo: View {
         let ultimaExpressao = ateAgora.last { $0.personagem == p && $0.expression != nil }
         return ultimaExpressao?.expression ?? p.image
     }
-
+ 
     private func bolinha(_ p: Personagem, falando: Bool) -> some View {
         PersonagemBolinha(personagem: p, image: imagem(de: p))
             // Quem não está falando fica mais apagado
@@ -74,13 +86,13 @@ struct Dialogo: View {
             .offset(y: falando && pulando ? -16 : 0)
             .animation(.spring(response: 0.25, dampingFraction: 0.5), value: pulando)
     }
-
+ 
     private func avancar() {
         guard !ehUltima else {
             aoTerminar()
             return
         }
-
+ 
         // Com Reduce Motion, o balão troca de lado sem deslizar
         if reduzirMovimento {
             indice += 1
@@ -89,11 +101,11 @@ struct Dialogo: View {
                 indice += 1
             }
         }
-
+ 
         // O foco do VoiceOver fica no botão, então anunciamos a fala nova
         let nova = falas[indice]
         AccessibilityNotification.Announcement("\(nova.personagem.nome): \(nova.texto)").post()
-
+ 
         if !reduzirMovimento {
             pulando = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
@@ -102,12 +114,12 @@ struct Dialogo: View {
         }
     }
 }
-
+ 
 struct PersonagemBolinha: View {
     let personagem: Personagem
     // Desenho a mostrar (ex.: Edu feliz). Se for nil, usa o do personagem.
     var image: String? = nil
-
+ 
     var body: some View {
         VStack(spacing: 6) {
             if let desenho = image ?? personagem.image {
@@ -125,7 +137,7 @@ struct PersonagemBolinha: View {
                     .frame(width: 110, height: 110)
                     .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
             }
-
+ 
             Text(personagem.nome)
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(.white)
@@ -137,15 +149,15 @@ struct PersonagemBolinha: View {
         .accessibilityHidden(true)
     }
 }
-
+ 
 // O balão: nome + texto, rabinho apontando para quem fala, botão no canto inferior direito.
 struct BalaoDeFala: View {
     let fala: Fala
     let ehUltima: Bool
     let avancar: () -> Void
-
+ 
     private var naEsquerda: Bool { fala.personagem.lado == .esquerda }
-
+ 
     var body: some View {
         if let portrait = fala.personagem.portrait {
             // Balão com retrato (o pai nos tempos atuais)
@@ -158,7 +170,7 @@ struct BalaoDeFala: View {
             balaoSimples
         }
     }
-
+ 
     private var textoDaFala: some View {
         Text(fala.texto)
             .font(.system(size: 26))
@@ -167,7 +179,7 @@ struct BalaoDeFala: View {
             .id(fala.id)
             .transition(.opacity)
     }
-
+ 
     private func botaoAvancar(cor: Color) -> some View {
         Button(action: avancar) {
             Image(systemName: ehUltima ? "checkmark" : "chevron.right")
@@ -179,14 +191,14 @@ struct BalaoDeFala: View {
         .accessibilityLabel(ehUltima ? "Continue" : "Next line")
         .accessibilityHint(ehUltima ? "Goes to the next scene" : "Shows the next line of the conversation")
     }
-
+ 
     // Balão branco com o personagem de corpo inteiro embaixo (Edu, pai jovem)
     private var balaoSimples: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(fala.personagem.nome)
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(Color.corFonteInicio)
-
+ 
             textoDaFala
         }
         // VoiceOver lê "Nome, texto" como um elemento só
@@ -214,7 +226,7 @@ struct BalaoDeFala: View {
         }
     }
 }
-
+ 
 // Triângulo do balão apontando para baixo/esquerda (para o personagem)
 struct RabinhoDoBalao: Shape {
     func path(in rect: CGRect) -> Path {
@@ -226,7 +238,7 @@ struct RabinhoDoBalao: Shape {
         return p
     }
 }
-
+ 
 #Preview(traits: .landscapeRight) {
     ZStack {
         Color.gray.opacity(0.3).ignoresSafeArea()
@@ -239,3 +251,4 @@ struct RabinhoDoBalao: Shape {
         .frame(width: 1000)
     }
 }
+ 

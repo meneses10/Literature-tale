@@ -1,8 +1,5 @@
 import Observation
 
-// O que a criança fez durante a história e que outra cena precisa saber.
-// Hoje: o resultado do quiz da lousa, que muda a fala final do Edu.
-// Fica no environment (igual ao AppRouter), criado uma vez na ContentView.
 @Observable
 final class StoryProgress {
     var quizScore = 0
