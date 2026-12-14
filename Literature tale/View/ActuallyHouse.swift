@@ -1,18 +1,48 @@
 import SwiftUI
 
 struct Casa_atual_view: View {
+    // As três partes da cena final, em ordem
+    private enum Phase {
+        case dialogue   // 1. conversa + o Edu pergunta por que o pai gostou do livro
+        case dadAnswer  // 2. o pai responde (IA, ou resposta fixa)
+        case ending     // 3. fala final do Edu (feliz ou surpreso, conforme o quiz)
+    }
+
+    @State private var phase: Phase = .dialogue
+    @State private var dadAnswer = DadAnswerViewModel()
+    @State private var endingLines: [Fala] = []
     @Environment(AppRouter.self) private var router
+    @Environment(StoryProgress.self) private var progress
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let book = Livro.Cortico
 
     // Falas provisórias: troque pelos textos da história.
-    private let lines: [Fala] = [
-        .pai("When I was a kid, a teacher showed me a book called O Cortiço."),
-        .pai("I thought it would be boring... but it changed the way I saw the world."),
-        .edu("So maybe my book isn't a waste of time after all."),
-        .pai("Give it a chance, Edu. Let's read it together.")
-    ]
+    private var openingLines: [Fala] {
+        [
+            .pai("When I was a kid, a teacher showed me a book called O Cortiço."),
+            .pai("I thought it would be boring... but it changed the way I saw the world."),
+            .edu(DadAnswerViewModel.question(for: book))
+        ]
+    }
+
+    // A fala final do Edu muda com o resultado do quiz da lousa
+    private func makeEndingLines() -> [Fala] {
+        let eduLine: Fala = progress.didWellOnQuiz
+            ? .edu("I learned so much about O Cortiço! Maybe my book isn't a waste of time after all.",
+                   expression: .happy)
+            : .edu("Wow, there is so much I didn't know about that book! Maybe I should read mine to find out.",
+                   expression: .surprised)
+        return [
+            eduLine,
+            .pai("Give it a chance, Edu. Let's read it together.")
+        ]
+    }
 
     var body: some View {
-        Dialogue_scene_view(background: "Casa_atual", lines: lines, onFinish: { router.backToStart() }) { size in
+        Dialogue_scene_view(background: "Casa_atual",
+                            lines: phase == .ending ? endingLines : openingLines,
+                            onFinish: advance) { size in
             let largura = size.width
             let altura = size.height
  
@@ -46,8 +76,46 @@ struct Casa_atual_view: View {
                 .position(x: largura * 0.587, y: altura * 0.66)
                 .allowsHitTesting(false)
         }
+        // Na parte 2 o diálogo some e a resposta do pai aparece no lugar.
+        // Na parte 3 ele volta do começo, já com as falas finais.
+        .hidingDialogue(phase == .dadAnswer)
+        .overlay {
+            if phase == .dadAnswer {
+                GeometryReader { geo in
+                    Dad_answer_view(answer: dadAnswer) {
+                        change(to: .ending)
+                    }
+                    .frame(width: geo.size.width * 0.85)
+                    .position(x: geo.size.width * 0.5, y: geo.size.height * 0.7)
+                }
+                .ignoresSafeArea()
+                .transition(.opacity)
+            }
+        }
         // Sem botão "voltar": não dá para voltar para a cartela sem querer
         .navigationBarBackButtonHidden(true)
+        // A IA começa a pensar na resposta assim que a cena abre
+        .onAppear { dadAnswer.prepare(book) }
+    }
+
+    // Chamado quando um bloco de falas termina
+    private func advance() {
+        if phase == .dialogue {
+            change(to: .dadAnswer)
+        } else {
+            // Fim da história: volta para a tela inicial
+            router.backToStart()
+        }
+    }
+
+    private func change(to newPhase: Phase) {
+        if newPhase == .ending {
+            // Monta as falas finais uma vez só, com o resultado do quiz
+            endingLines = makeEndingLines()
+        }
+        withAnimation(.easeInOut(duration: 0.3)) {
+            phase = newPhase
+        }
     }
 }
  
@@ -56,5 +124,5 @@ struct Casa_atual_view: View {
         Casa_atual_view()
     }
     .environment(AppRouter())
+    .environment(StoryProgress())
 }
- 

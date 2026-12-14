@@ -4,13 +4,17 @@ struct High_school: View {
     // As três partes da cena, em ordem
     private enum Fase {
         case dialogoInicio  // 1. conversa com o pai
-        case lousa          // 2. zoom na lousa + explicação da IA
-        case dialogoFim     // 3. volta para a conversa com o pai
+        case lousa          // 2. zoom na lousa + explicação da IA (+ palavras difíceis)
+        case quiz           // 3. ainda na lousa: quiz de 3 perguntas sobre o livro
+        case dialogoFim     // 4. volta para a conversa com o pai
     }
 
     @State private var fase: Fase = .dialogoInicio
     @State private var narrador = Narrator()
+    @State private var quiz = QuizViewModel()
     @Environment(AppRouter.self) private var router
+    // Guarda o resultado do quiz para a fala final do Edu (cena ActuallyHouse)
+    @Environment(StoryProgress.self) private var progress
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     private let livro = Livro.Cortico
@@ -26,6 +30,9 @@ struct High_school: View {
     ]
     private let centroDaLousa = UnitPoint(x: 0.49, y: 0.40)
     private let larguraDaLousa: CGFloat = 0.30
+
+    // A explicação e o quiz acontecem na lousa (com zoom)
+    private var naLousa: Bool { fase == .lousa || fase == .quiz }
 
     var body: some View {
         GeometryReader { geo in
@@ -55,10 +62,10 @@ struct High_school: View {
                 .accessibilityHidden(true)
                 .efeitoCRT()
                 // Zoom na lousa (com Reduce Motion ligado, não tem zoom, só fade)
-                .scaleEffect(fase == .lousa && !reduzirMovimento ? zoom : 1, anchor: centroDaLousa)
+                .scaleEffect(naLousa && !reduzirMovimento ? zoom : 1, anchor: centroDaLousa)
 
                 // Diálogo com o pai (antes e depois da lousa)
-                if fase != .lousa {
+                if !naLousa {
                     Dialogo(falas: fase == .dialogoInicio ? falasInicio : falasFim) {
                         if fase == .dialogoInicio {
                             mudar(para: .lousa)
@@ -74,10 +81,21 @@ struct High_school: View {
                     .transition(.opacity)
                 }
 
-                // A lousa em tela cheia com a explicação da IA
-                if fase == .lousa {
-                    ExplainBook(livro: livro, narrator: narrador) {
-                        mudar(para: .dialogoFim)
+                // A lousa em tela cheia: primeiro a explicação da IA, depois o quiz
+                if naLousa {
+                    ZStack {
+                        if fase == .lousa {
+                            ExplainBook(livro: livro, narrator: narrador) {
+                                mudar(para: .quiz)
+                            }
+                            .transition(.opacity)
+                        } else {
+                            Quiz_view(livro: livro, quiz: quiz) {
+                                progress.saveQuiz(score: quiz.score, total: quiz.questions.count)
+                                mudar(para: .dialogoFim)
+                            }
+                            .transition(.opacity)
+                        }
                     }
                     .transition(reduzirMovimento
                                 ? .opacity
@@ -90,6 +108,13 @@ struct High_school: View {
         .navigationBarBackButtonHidden(true)
         .onAppear{
             narrador.prepare(livro)
+        }
+        // O quiz começa a ser gerado quando a explicação termina
+        // (assim as duas não disputam a IA ao mesmo tempo)
+        .onChange(of: narrador.finished) { _, terminou in
+            if terminou {
+                quiz.prepare(livro)
+            }
         }
     }
 
@@ -107,4 +132,5 @@ struct High_school: View {
         High_school()
     }
     .environment(AppRouter())
+    .environment(StoryProgress())
 }

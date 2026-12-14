@@ -8,6 +8,10 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
     let hasNextScene: Bool
     let onFinish: () -> Void
 
+    // Opcional (ver `hidingDialogue` no fim do arquivo).
+    // Quando o diálogo volta a aparecer, ele começa de novo da primeira fala.
+    private var dialogueHidden = false
+
     @State private var goToNextScene = false
 
     init(background: String,
@@ -41,21 +45,33 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
                     .accessibilityHidden(true)
 
                 // 3. Personagens + balão de fala
-                Dialogo(falas: lines) {
-                    if hasNextScene {
-                        goToNextScene = true
-                    } else {
-                        onFinish()
+                if !dialogueHidden {
+                    Dialogo(falas: lines) {
+                        if hasNextScene {
+                            goToNextScene = true
+                        } else {
+                            onFinish()
+                        }
                     }
+                    .frame(width: width * 0.85)
+                    .position(x: width * 0.5, y: height * 0.7)
+                    .transition(.opacity)
                 }
-                .frame(width: width * 0.85)
-                .position(x: width * 0.5, y: height * 0.7)
             }
         }
         .ignoresSafeArea()
         .navigationDestination(isPresented: $goToNextScene) {
             nextScene()
         }
+    }
+}
+
+extension Dialogue_scene_view {
+    // Esconde o diálogo (ex.: enquanto outra coisa aparece no lugar dele)
+    func hidingDialogue(_ hidden: Bool) -> Self {
+        var copy = self
+        copy.dialogueHidden = hidden
+        return copy
     }
 }
 

@@ -50,8 +50,16 @@ struct Dialogo: View {
         }
     }
 
+    // O desenho atual de um personagem: a última expressão que ele usou
+    // até a fala atual, ou o desenho padrão dele.
+    private func imagem(de p: Personagem) -> String? {
+        let ateAgora = falas[0...indice]
+        let ultimaExpressao = ateAgora.last { $0.personagem == p && $0.expression != nil }
+        return ultimaExpressao?.expression ?? p.image
+    }
+
     private func bolinha(_ p: Personagem, falando: Bool) -> some View {
-        PersonagemBolinha(personagem: p)
+        PersonagemBolinha(personagem: p, image: imagem(de: p))
             // Quem não está falando fica mais apagado
             .opacity(falando ? 1 : 0.55)
             // Pulinho de quem fala (desligado com Reduce Motion)
@@ -89,14 +97,26 @@ struct Dialogo: View {
 
 struct PersonagemBolinha: View {
     let personagem: Personagem
+    // Desenho a mostrar (ex.: Edu feliz). Se for nil, usa o do personagem.
+    var image: String? = nil
 
     var body: some View {
         VStack(spacing: 6) {
-            Circle()
-                .fill(personagem.cor)
-                .overlay(Circle().stroke(.black.opacity(0.25), lineWidth: 3))
-                .frame(width: 110, height: 110)
-                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+            if let desenho = image ?? personagem.image {
+                // Personagem com desenho (ex.: Edu)
+                Image(desenho)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 190, height: 190)
+                    .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+            } else {
+                // Personagem ainda sem desenho: bolinha colorida
+                Circle()
+                    .fill(personagem.cor)
+                    .overlay(Circle().stroke(.black.opacity(0.25), lineWidth: 3))
+                    .frame(width: 110, height: 110)
+                    .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+            }
 
             Text(personagem.nome)
                 .font(.system(size: 20, weight: .bold))

@@ -6,6 +6,8 @@ struct ContentView: View {
     @State var mostrarAboutMe: Bool = false
     // Controla todas as telas da história (ver Navigation/AppRouter.swift)
     @State private var router = AppRouter()
+    // Resultado do quiz e outras escolhas da criança durante a história
+    @State private var progress = StoryProgress()
     @Environment(\.accessibilityReduceMotion) var reduzirMovimento //Acessibilidade
 
     var body: some View {
@@ -142,6 +144,7 @@ struct ContentView: View {
         }
         // Todas as telas da história recebem o mesmo router
         .environment(router)
+        .environment(progress)
     }
 }
 
