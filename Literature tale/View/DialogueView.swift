@@ -1,16 +1,5 @@
 import SwiftUI
 
-private struct ResetToRootKey: EnvironmentKey {
-    static let defaultValue: () -> Void = {}
-}
-
-extension EnvironmentValues {
-    var resetToRoot: () -> Void {
-        get { self[ResetToRootKey.self] }
-        set { self[ResetToRootKey.self] = newValue }
-    }
-}
-
 struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
     let background: String
     let lines: [Fala]

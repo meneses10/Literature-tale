@@ -10,20 +10,19 @@ struct High_school: View {
 
     @State private var fase: Fase = .dialogoInicio
     @State private var narrador = Narrator()
-    // Fica true quando o último diálogo do YoungDad termina e leva para a transição
-    @State private var irParaProximaCena = false
+    @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     private let livro = Livro.Cortico
 
     private let falasInicio: [Fala] = [
-        .younDad("This is the school where I studied, Edu."),
-        .younDad("It looks so old, Dad!"),
-        .younDad("Look at the blackboard. One day my teacher wrote about a book there...")
+        .youngDad("This is the school where I studied, Edu."),
+        .youngDad("It looks so old, Dad!"),
+        .youngDad("Look at the blackboard. One day my teacher wrote about a book there...")
     ]
     private let falasFim: [Fala] = [
-        .younDad("That book changed the way I saw the world."),
-        .younDad("Maybe I should read my book after all.")
+        .youngDad("That book changed the way I saw the world."),
+        .youngDad("Maybe I should read my book after all.")
     ]
     private let centroDaLousa = UnitPoint(x: 0.49, y: 0.40)
     private let larguraDaLousa: CGFloat = 0.30
@@ -65,7 +64,7 @@ struct High_school: View {
                             mudar(para: .lousa)
                         } else {
                             // Último diálogo do YoungDad acabou: vai para "Tempos atuais"
-                            irParaProximaCena = true
+                            router.go(to: .paperCard)
                         }
                     }
                     // O .id faz o segundo bloco começar do zero (da primeira fala)
@@ -92,10 +91,6 @@ struct High_school: View {
         .onAppear{
             narrador.prepare(livro)
         }
-       
-        .navigationDestination(isPresented: $irParaProximaCena) {
-            Cartela_papel_view()
-        }
     }
 
     // Troca de fase com a mesma animação do zoom da About me
@@ -111,4 +106,5 @@ struct High_school: View {
     NavigationStack {
         High_school()
     }
+    .environment(AppRouter())
 }
