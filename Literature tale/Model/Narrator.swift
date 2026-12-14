@@ -22,6 +22,8 @@ final class Narrator {
     private let timeout: Duration = .seconds(15)
     // Limite de tamanho da resposta (~150 tokens ≈ 4 frases curtas)
     private let maxTokens = 150
+    // Criatividade da IA (0 a 1): mais baixo = mais "comportado" e parecido entre uma vez e outra
+    private let temperature = 0.4
  
     private var generation: Task<Void, Never>?
  
@@ -56,7 +58,7 @@ final class Narrator {
             let modelo = SystemLanguageModel(guardrails: .permissiveContentTransformations)
             let sessao = LanguageModelSession(model: modelo, instructions: Instructions.Behavior_IA)
  
-            let opcoes = GenerationOptions(maximumResponseTokens: maxTokens)
+            let opcoes = GenerationOptions(temperature: temperature, maximumResponseTokens: maxTokens)
             let fluxo = sessao.streamResponse(to: Instructions.pedido_IA(sobre: livro), options: opcoes)
  
             for try await parcial in fluxo {

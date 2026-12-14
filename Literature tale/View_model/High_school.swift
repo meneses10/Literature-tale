@@ -17,13 +17,13 @@ struct High_school: View {
     private let livro = Livro.Cortico
 
     private let falasInicio: [Fala] = [
-        .younDad("This is the school where I studied, Edu."),
-        .younDad("It looks so old, Dad!"),
-        .younDad("Look at the blackboard. One day my teacher wrote about a book there...")
+        .youngDad("This is the school where I studied, Edu."),
+        .youngDad("It looks so old, Dad!"),
+        .youngDad("Look at the blackboard. One day my teacher wrote about a book there...")
     ]
     private let falasFim: [Fala] = [
-        .younDad("That book changed the way I saw the world."),
-        .younDad("Maybe I should read my book after all.")
+        .youngDad("That book changed the way I saw the world."),
+        .youngDad("Maybe I should read my book after all.")
     ]
     private let centroDaLousa = UnitPoint(x: 0.49, y: 0.40)
     private let larguraDaLousa: CGFloat = 0.30

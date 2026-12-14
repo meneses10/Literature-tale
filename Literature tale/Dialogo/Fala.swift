@@ -25,7 +25,7 @@ struct Fala: Identifiable {
     static func pai(_ texto: String) -> Fala {
         Fala(personagem: .pai, texto: texto)
     }
-    static func younDad(_ texto: String) -> Fala {
+    static func youngDad(_ texto: String) -> Fala {
         Fala(personagem: .youngDad, texto: texto)
     }
 }

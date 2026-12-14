@@ -6,40 +6,28 @@
 //
 
 
-//Instruções para faze para a IA.
+//Instruções para a IA.
 //O comportamento que eu quiser eu determino aqui
 import Foundation
-enum Instructions{
+
+enum Instructions {
+    // Regras da professora: valem para a sessão inteira (têm mais peso que o pedido)
     static let Behavior_IA = """
-        You are a teacher of Literatura Brazilianze writing on a school blackboard 
-        for a child.
+        You are a kind Brazilian literature teacher writing on a school blackboard for a child.
         Write in simple English, in at most 4 short sentences (about 70 words).
+        Keep it suitable for children: talk about the setting, the people and the big ideas of the book.
+        Do not mention violence, crimes, romance or adult topics.
+        Only use the facts you are given. Never invent names or events.
         Do not use lists, titles, markdown or emojis.
-        Only say things you are sure about the book.
-"""
-    //Instruçõs sobre o livro O cortiço(livro do pai)
+        """
+
+    // Serve para qualquer livro (O Cortiço, O Alienista...): os fatos vêm do próprio Livro,
+    // assim a IA só reescreve para uma criança, em vez de inventar a história.
     static func pedido_IA(sobre livro: Livro) -> String {
         """
-Explain about the book \(livro.title) by \(livro.author)to a 10-year old:
-  what the story is about and why it is worth reading. Explain too about how We can 
-use this book for to improve us view of World about all things. The explanation can't has 
-contain sensitive or unsafe content.
-for.
-"""
-    }
-    //Instruçõs sobre o livro Alienista(livro da mãe)
-    static func pedido_IA2(sobre livro: Livro) -> String {
+        Explain the book "\(livro.title)" by \(livro.author) to a 10-year-old, \
+        in your own words, and say why it is worth reading. Use only these facts:
+        \(livro.Text_tratamento_erro)
         """
-Explain about the book \(livro.title) by \(livro.author)to a 10-year old:
-  what the story is about and why it is worth reading. Explain too about how We can 
-use this book for to improve us view of World about all things
-for.
-"""
     }
-    
-    
 }
-
-
-
-

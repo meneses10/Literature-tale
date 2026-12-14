@@ -132,10 +132,12 @@ struct ContentView: View {
                     LanguageModelSession(instructions: Instructions.Behavior_IA).prewarm()
                 }
             }
-            .environment(\.resetToRoot) {
-                mostrarCasa = false
-                mostrarAboutMe = false
-            }
+        }
+        // Fica no NavigationStack (e não dentro dele) para chegar em TODAS as telas
+        // abertas pelo navigationDestination, inclusive a última cena.
+        .environment(\.resetToRoot) {
+            mostrarCasa = false
+            mostrarAboutMe = false
         }
     }
 }
