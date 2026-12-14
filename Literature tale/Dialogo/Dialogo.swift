@@ -20,6 +20,12 @@ struct Dialogo: View {
         return lista
     }
 
+    // Quem aparece embaixo do balão. Personagens com retrato (ex.: o pai)
+    // ficam de fora: eles aparecem só no balão, com o retrato ao lado.
+    private var personagensDeCorpoInteiro: [Personagem] {
+        personagens.filter { $0.portrait == nil }
+    }
+
     var body: some View {
         if falas.isEmpty {
             EmptyView()
@@ -29,17 +35,19 @@ struct Dialogo: View {
 
             VStack(alignment: naEsquerda ? .leading : .trailing, spacing: 18) {
                 BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
-                    // Afasta o balão da borda para o rabinho apontar para a bolinha
-                    .padding(naEsquerda ? Edge.Set.leading : Edge.Set.trailing, 70)
+                    // Afasta o balão da borda para o rabinho apontar para a bolinha.
+                    // O balão com retrato não precisa: o retrato já fica ao lado dele.
+                    .padding(naEsquerda ? Edge.Set.leading : Edge.Set.trailing,
+                             falaAtual.personagem.portrait == nil ? 70 : 0)
 
                 HStack(alignment: .bottom) {
                     // Personagens da esquerda
-                    ForEach(personagens.filter { $0.lado == .esquerda }, id: \.self) { p in
+                    ForEach(personagensDeCorpoInteiro.filter { $0.lado == .esquerda }, id: \.self) { p in
                         bolinha(p, falando: p == falaAtual.personagem)
                     }
                     Spacer()
                     // Personagens da direita
-                    ForEach(personagens.filter { $0.lado == .direita }, id: \.self) { p in
+                    ForEach(personagensDeCorpoInteiro.filter { $0.lado == .direita }, id: \.self) { p in
                         bolinha(p, falando: p == falaAtual.personagem)
                     }
                 }
@@ -139,17 +147,47 @@ struct BalaoDeFala: View {
     private var naEsquerda: Bool { fala.personagem.lado == .esquerda }
 
     var body: some View {
+        if let portrait = fala.personagem.portrait {
+            // Balão com retrato (o pai nos tempos atuais)
+            PortraitBalloon(personagem: fala.personagem, portrait: portrait) {
+                textoDaFala
+            } nextButton: {
+                botaoAvancar(cor: .portraitPurple)
+            }
+        } else {
+            balaoSimples
+        }
+    }
+
+    private var textoDaFala: some View {
+        Text(fala.texto)
+            .font(.system(size: 26))
+            .foregroundStyle(.black)
+            .fixedSize(horizontal: false, vertical: true)
+            .id(fala.id)
+            .transition(.opacity)
+    }
+
+    private func botaoAvancar(cor: Color) -> some View {
+        Button(action: avancar) {
+            Image(systemName: ehUltima ? "checkmark" : "chevron.right")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 52, height: 52)
+                .background(cor, in: Circle())
+        }
+        .accessibilityLabel(ehUltima ? "Continue" : "Next line")
+        .accessibilityHint(ehUltima ? "Goes to the next scene" : "Shows the next line of the conversation")
+    }
+
+    // Balão branco com o personagem de corpo inteiro embaixo (Edu, pai jovem)
+    private var balaoSimples: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(fala.personagem.nome)
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(Color.corFonteInicio)
 
-            Text(fala.texto)
-                .font(.system(size: 26))
-                .foregroundStyle(.black)
-                .fixedSize(horizontal: false, vertical: true)
-                .id(fala.id)
-                .transition(.opacity)
+            textoDaFala
         }
         // VoiceOver lê "Nome, texto" como um elemento só
         .accessibilityElement(children: .combine)
@@ -171,16 +209,8 @@ struct BalaoDeFala: View {
             .shadow(color: .black.opacity(0.18), radius: 10, y: 5)
         }
         .overlay(alignment: .bottomTrailing) {
-            Button(action: avancar) {
-                Image(systemName: ehUltima ? "checkmark" : "chevron.right")
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 52, height: 52)
-                    .background(Color.corFonteInicio, in: Circle())
-            }
-            .padding(12)
-            .accessibilityLabel(ehUltima ? "Continue" : "Next line")
-            .accessibilityHint(ehUltima ? "Goes to the next scene" : "Shows the next line of the conversation")
+            botaoAvancar(cor: .corFonteInicio)
+                .padding(12)
         }
     }
 }

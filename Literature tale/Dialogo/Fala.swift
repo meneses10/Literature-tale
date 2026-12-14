@@ -18,9 +18,12 @@ struct Personagem: Hashable {
     let lado: Lado
     // Desenho do personagem. Sem desenho (nil), aparece a bolinha colorida.
     var image: String? = nil
+    // Retrato redondo. Com retrato, o personagem não aparece de corpo inteiro:
+    // ele fala por um balão com o retrato ao lado (ex.: o pai nos tempos atuais).
+    var portrait: String? = nil
 
     static let edu = Personagem(nome: "Edu", cor: .yellow, lado: .esquerda, image: EduExpression.bored.rawValue)
-    static let pai = Personagem(nome: "Dad", cor: .red, lado: .direita)
+    static let pai = Personagem(nome: "Dad", cor: .red, lado: .direita, portrait: "Dad_portrait")
     static let youngDad = Personagem(nome: "YoungDad", cor: .orange, lado: .esquerda)
 }
 
