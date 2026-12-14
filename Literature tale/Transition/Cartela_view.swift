@@ -5,7 +5,8 @@ struct Cartela_view: View {
     var duracao: Double = 3.5
 
     @State private var textoVisivel = false
-    @State private var irParaProximaCena = false
+    @State private var avancou = false
+    @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     var body: some View {
@@ -23,8 +24,8 @@ struct Cartela_view: View {
                     .accessibilityAddTraits(.isHeader)
             }
             .contentShape(Rectangle())
-            .onTapGesture { irParaProximaCena = true }
-            .accessibilityAction(named: "Continue") { irParaProximaCena = true }
+            .onTapGesture { avancar() }
+            .accessibilityAction(named: "Continue") { avancar() }
         }
         .ignoresSafeArea()
         .navigationBarBackButtonHidden(true)
@@ -32,12 +33,22 @@ struct Cartela_view: View {
             withAnimation(reduzirMovimento ? nil : .easeIn(duration: 1.2)) {
                 textoVisivel = true
             }
-            try? await Task.sleep(for: .seconds(duracao))
-            irParaProximaCena = true
+            // Se a tela sumir antes do tempo (ex.: voltou ao início), a espera é cancelada
+            // e NÃO avança sozinho
+            do {
+                try await Task.sleep(for: .seconds(duracao))
+            } catch {
+                return
+            }
+            avancar()
         }
-        .navigationDestination(isPresented: $irParaProximaCena) {
-            High_school()
-        }
+    }
+
+    // Vai para a escola uma vez só (pelo toque ou pelo tempo, o que vier primeiro)
+    private func avancar() {
+        guard !avancou else { return }
+        avancou = true
+        router.go(to: .highSchool)
     }
 }
 
@@ -45,4 +56,5 @@ struct Cartela_view: View {
     NavigationStack {
         Cartela_view()
     }
+    .environment(AppRouter())
 }

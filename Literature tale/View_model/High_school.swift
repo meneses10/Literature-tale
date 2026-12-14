@@ -10,8 +10,7 @@ struct High_school: View {
 
     @State private var fase: Fase = .dialogoInicio
     @State private var narrador = Narrator()
-    // Fica true quando o último diálogo do YoungDad termina e leva para a transição
-    @State private var irParaProximaCena = false
+    @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     private let livro = Livro.Cortico
@@ -65,7 +64,7 @@ struct High_school: View {
                             mudar(para: .lousa)
                         } else {
                             // Último diálogo do YoungDad acabou: vai para "Tempos atuais"
-                            irParaProximaCena = true
+                            router.go(to: .paperCard)
                         }
                     }
                     // O .id faz o segundo bloco começar do zero (da primeira fala)
@@ -92,10 +91,6 @@ struct High_school: View {
         .onAppear{
             narrador.prepare(livro)
         }
-       
-        .navigationDestination(isPresented: $irParaProximaCena) {
-            Cartela_papel_view()
-        }
     }
 
     // Troca de fase com a mesma animação do zoom da About me
@@ -111,4 +106,5 @@ struct High_school: View {
     NavigationStack {
         High_school()
     }
+    .environment(AppRouter())
 }

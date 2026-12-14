@@ -4,11 +4,12 @@ import FoundationModels
 struct ContentView: View {
     @State var estaMudo: Bool = false
     @State var mostrarAboutMe: Bool = false
-    @State var mostrarCasa: Bool = false
+    // Controla todas as telas da história (ver Navigation/AppRouter.swift)
+    @State private var router = AppRouter()
     @Environment(\.accessibilityReduceMotion) var reduzirMovimento //Acessibilidade
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $router.path) {
             GeometryReader { geo in
                 let altura = geo.size.height
                 let largura = geo.size.width
@@ -57,7 +58,7 @@ struct ContentView: View {
                         HStack(spacing: 40) {
                             // Só este botão leva para a House_view
                             Button {
-                                mostrarCasa = true
+                                router.go(to: .house)
                             } label: {
                                 Text("Continue")
                                     .font(.system(size: 28, weight: .semibold))
@@ -121,9 +122,15 @@ struct ContentView: View {
                 }
             }
             .ignoresSafeArea()
-            // Abre a House_view quando o Continue é tocado
-            .navigationDestination(isPresented: $mostrarCasa) {
-                House_view()
+            // Qual tela abrir para cada cena do caminho
+            .navigationDestination(for: StoryScene.self) { scene in
+                switch scene {
+                case .house: House_view()
+                case .schoolCard: Cartela_view()
+                case .highSchool: High_school()
+                case .paperCard: Cartela_papel_view()
+                case .actuallyHouse: Casa_atual_view()
+                }
             }
             // Aquecimento da IA: pede para a Apple já carregar o modelo na memória,
             // assim a explicação da lousa começa mais rápido. Não gera texto nem trava a tela.
@@ -133,12 +140,8 @@ struct ContentView: View {
                 }
             }
         }
-        // Fica no NavigationStack (e não dentro dele) para chegar em TODAS as telas
-        // abertas pelo navigationDestination, inclusive a última cena.
-        .environment(\.resetToRoot) {
-            mostrarCasa = false
-            mostrarAboutMe = false
-        }
+        // Todas as telas da história recebem o mesmo router
+        .environment(router)
     }
 }
 

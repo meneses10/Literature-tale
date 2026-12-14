@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct House_view: View {
-    // Fica true quando o diálogo acaba e leva para a próxima cena
-    @State private var irParaProximaCena = false
+    @Environment(AppRouter.self) private var router
 
   
     private let falas: [Fala] = [
@@ -61,16 +60,13 @@ struct House_view: View {
 
                 // Edu (esquerda) e o pai (direita) + balão de fala
                 Dialogo(falas: falas) { //O primeiro falas é refêrencia ao arquivo DIALOGO com a variável Fala que 'carrega' atributos de do arquivo FALA
-                    irParaProximaCena = true
+                    router.go(to: .schoolCard)
                 }
                 .frame(width: largura * 0.85)
                 .position(x: largura * 0.5, y: altura * 0.7)
             }
         }
         .ignoresSafeArea()
-        .navigationDestination(isPresented: $irParaProximaCena) {
-            Cartela_view()
-        }
     }
 }
 
@@ -79,4 +75,5 @@ struct House_view: View {
     NavigationStack {
         House_view()
     }
+    .environment(AppRouter())
 }

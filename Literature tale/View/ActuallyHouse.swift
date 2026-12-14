@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Casa_atual_view: View {
-    @Environment(\.resetToRoot) private var resetToRoot
+    @Environment(AppRouter.self) private var router
 
     // Falas provisórias: troque pelos textos da história.
     private let lines: [Fala] = [
@@ -12,7 +12,7 @@ struct Casa_atual_view: View {
     ]
 
     var body: some View {
-        Dialogue_scene_view(background: "Casa_atual", lines: lines, onFinish: resetToRoot) { size in
+        Dialogue_scene_view(background: "Casa_atual", lines: lines, onFinish: { router.backToStart() }) { size in
             let largura = size.width
             let altura = size.height
  
@@ -55,5 +55,6 @@ struct Casa_atual_view: View {
     NavigationStack {
         Casa_atual_view()
     }
+    .environment(AppRouter())
 }
  

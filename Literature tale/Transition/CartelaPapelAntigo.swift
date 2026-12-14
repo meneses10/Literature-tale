@@ -4,7 +4,7 @@ import SwiftUI
 struct Cartela_papel_view: View {
     @State private var indice = 0
     @State private var textoVisivel = false
-    @State private var irParaProximaCena = false
+    @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
  
         private let textInTransition: [String] = [
@@ -57,16 +57,12 @@ struct Cartela_papel_view: View {
                 textoVisivel = true
             }
         }
-        .navigationDestination(isPresented: $irParaProximaCena) {
-            // Última cena: o quarto colorido, nos tempos atuais
-            Casa_atual_view()
-        }
     }
  
     // Toque no play: mostra o próximo texto ou, se for o último, vai para a próxima cena
     private func avancar() {
         guard !ehUltimo else {
-            irParaProximaCena = true
+            router.go(to: .actuallyHouse)
             return
         }
  
@@ -84,5 +80,6 @@ struct Cartela_papel_view: View {
     NavigationStack {
         Cartela_papel_view()
     }
+    .environment(AppRouter())
 }
  
