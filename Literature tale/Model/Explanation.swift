@@ -19,6 +19,15 @@ struct Livro {
     let fallbackQuiz: [QuizQuestion]
     // Palavras que a criança pode tocar na lousa para ver o significado
     let hardWords: [HardWord]
+    // Fatos curtos e CERTOS sobre o livro (nomes, lugares, quem é quem).
+    // Vão em todos os pedidos para a IA, para ela não inventar,
+    // e servem para conferir as respostas do quiz.
+    let keyFacts: [String]
+
+    // Todos os fatos juntos, prontos para ir no pedido da IA
+    var factsText: String {
+        ([Text_tratamento_erro] + keyFacts.map { "- \($0)" }).joined(separator: "\n")
+    }
 
     //Livro do pai
     static let Cortico = Livro(
@@ -52,6 +61,18 @@ struct Livro {
                      fallbackMeaning: "A long story written in a book, with many characters and events."),
             HardWord(word: "Owner",
                      fallbackMeaning: "The person who a place belongs to. In the book, João Romão owns the cortiço.")
+        ],
+        keyFacts: [
+            "The book was written by Aluísio Azevedo and published in 1890.",
+            "The story takes place in Rio de Janeiro, in the 1800s.",
+            "João Romão is the owner of the cortiço. He is a Portuguese immigrant who only cares about getting rich.",
+            "The cortiço is called São Romão, after its owner, João Romão.",
+            "Bertoleza is a hard-working woman who works beside João Romão every day.",
+            "Miranda is a rich Portuguese merchant who lives in a big house next to the cortiço. He and João Romão are rivals.",
+            "Rita Baiana is a cheerful woman from the cortiço who loves music and dancing.",
+            "Jerônimo is a Portuguese worker who moves into the cortiço and slowly changes his ways.",
+            "A cortiço is a crowded building where many poor families rent small rooms and share almost everything.",
+            "The book shows how the place where people live can shape their lives."
         ]
     )
 
@@ -83,6 +104,13 @@ struct Livro {
                      fallbackMeaning: "An old word for a doctor who takes care of people's minds."),
             HardWord(word: "Normal",
                      fallbackMeaning: "What most people think is usual or expected. The story asks who gets to decide that.")
+        ],
+        keyFacts: [
+            "The story was written by Machado de Assis and published in 1882.",
+            "Doctor Simão Bacamarte is the main character.",
+            "The story takes place in the small town of Itaguaí.",
+            "Simão Bacamarte opens a house for people he thinks are not normal, called the Casa Verde (Green House).",
+            "The story makes us think about who decides what is normal."
         ]
     )
 }
