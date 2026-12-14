@@ -36,7 +36,7 @@ struct Livro {
         Text_tratamento_erro: """
             O Cortiço is a Brazilian novel written by Aluísio Azevedo in 1890. \
             It shows the busy life of many poor families living together in a crowded tenement in Rio de Janeiro, \
-            and João Romão, its owner, who only cares about getting rich. \
+            and João Romão, the owner of the cortiço, the tavern and the stone quarry, who only cares about getting rich. \
             The book helps us see how the place where people live can shape their lives.
             """,
         fallbackQuiz: [
@@ -65,10 +65,12 @@ struct Livro {
         keyFacts: [
             "The book was written by Aluísio Azevedo and published in 1890.",
             "The story takes place in Rio de Janeiro, in the 1800s.",
-            "João Romão is the owner of the cortiço. He is a Portuguese immigrant who only cares about getting rich.",
+            "João Romão is the owner of the cortiço, the tavern and the stone quarry. He is a Portuguese immigrant who only cares about getting rich.",
+            "To get rich, João Romão pays his workers very little and even takes things that are not his.",
             "The cortiço is called São Romão, after its owner, João Romão.",
-            "Bertoleza is a hard-working woman who works beside João Romão every day.",
-            "Miranda is a rich Portuguese merchant who lives in a big house next to the cortiço. He and João Romão are rivals.",
+            "Bertoleza lives with João Romão and helps him from Sunday to Sunday, working without rest.",
+            "Miranda is a rich Portuguese merchant who lives in a big house next to the cortiço.",
+            "Miranda and João Romão are rivals: they argue over a small strip of land that Miranda wants to buy to make his backyard bigger.",
             "Rita Baiana is a cheerful woman from the cortiço who loves music and dancing.",
             "Jerônimo is a Portuguese worker who moves into the cortiço and slowly changes his ways.",
             "A cortiço is a crowded building where many poor families rent small rooms and share almost everything.",
