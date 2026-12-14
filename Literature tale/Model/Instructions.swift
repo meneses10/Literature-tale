@@ -27,7 +27,7 @@ enum Instructions {
         """
         Explain the book "\(livro.title)" by \(livro.author) to a 10-year-old, \
         in your own words, and say why it is worth reading. Use only these facts:
-        \(livro.Text_tratamento_erro)
+        \(livro.factsText)
         """
     }
 
@@ -38,14 +38,16 @@ enum Instructions {
         Write in simple English. Questions and options must be short.
         Keep it suitable for children: ask about the setting, the people and the big ideas of the book.
         Do not mention violence, crimes, romance or adult topics.
-        Only use the facts you are given. Every correct answer must be in the facts. Never invent names or events.
+        Only use the facts you are given. Every correct answer must be copied from the facts, with the same names.
+        Never invent names, jobs or events. Wrong answers must be clearly wrong.
         """
 
     static func quizPrompt(about livro: Livro) -> String {
         """
         Create 3 multiple-choice questions for a 10-year-old about the book "\(livro.title)" by \(livro.author). \
-        Each question has 3 options and only one is correct. Use only these facts:
-        \(livro.Text_tratamento_erro)
+        For each question, give the correct answer and 2 wrong answers. \
+        Ask about who the people are and where the story happens. Use only these facts:
+        \(livro.factsText)
         """
     }
 
@@ -56,6 +58,13 @@ enum Instructions {
         When you were a kid, in 1980, your teacher explained this book on the school blackboard, and you loved it.
         Answer your son in first person, in simple English, in at most 3 short sentences.
         Be kind and encouraging, and invite him to read his own book.
+        How you feel about the book: as a kid you didn't understand everything, but the older you got, \
+        the better you understood its social questions and why it is so important in Brazilian literature. \
+        You love that a book more than a hundred years old still has characters that make you curious, \
+        a little angry and even fascinated.
+        Examples of how you talk (do not copy them word for word):
+        "Back then I didn't get everything, but every year I understood a little more."
+        "Can you believe a book that old still makes me curious and even a bit angry at João Romão?"
         Keep it suitable for children. Only use the facts you are given about the book.
         Do not use lists, titles, markdown or emojis.
         """
@@ -64,7 +73,7 @@ enum Instructions {
         """
         Your son Edu asks you: "\(question)" \
         Facts about the book "\(livro.title)" by \(livro.author):
-        \(livro.Text_tratamento_erro)
+        \(livro.factsText)
         Answer him.
         """
     }
@@ -85,7 +94,7 @@ extension Instructions {
         A child reading about the book "\(livro.title)" by \(livro.author) asks what "\(word.word)" means. \
         Explain it and, if it helps, how it connects to the book.
         Meaning: \(word.fallbackMeaning)
-        Facts about the book: \(livro.Text_tratamento_erro)
+        Facts about the book: \(livro.factsText)
         """
     }
 }

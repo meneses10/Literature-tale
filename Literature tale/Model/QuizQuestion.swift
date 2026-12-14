@@ -24,7 +24,7 @@ struct QuizQuestion: Identifiable {
 // MARK: - O formato que a IA preenche (@Generable)
 // Com @Generable, o FoundationModels devolve a resposta já neste formato,
 // em vez de um texto solto que a gente teria que "adivinhar".
-// O @Guide explica cada campo para a IA e coloca limites (3 perguntas, 3 opções, índice 0 a 2).
+// O @Guide explica cada campo para a IA e coloca limites (3 perguntas, 1 certa + 2 erradas).
 
 @available(iOS 26, *)
 @Generable
@@ -39,15 +39,52 @@ struct GeneratedQuestion {
     @Guide(description: "A short question for a 10-year-old")
     var question: String
 
-    @Guide(description: "Exactly 3 short answer options; only one is correct", .count(3))
-    var options: [String]
+    // A IA escreve a resposta certa separada das erradas.
+    // (Antes ela dava um número de posição, e às vezes apontava para a opção errada.)
+    @Guide(description: "The correct answer, copied from the facts with the same names")
+    var correctAnswer: String
 
-    @Guide(description: "The position (0, 1 or 2) of the correct option", .range(0...2))
-    var correctIndex: Int
+    @Guide(description: "Exactly 2 short wrong answers", .count(2))
+    var wrongAnswers: [String]
 
     // Converte para o tipo do app, descartando perguntas mal formadas
-    var asQuizQuestion: QuizQuestion? {
-        guard !question.isEmpty, options.count == 3, (0...2).contains(correctIndex) else { return nil }
-        return QuizQuestion(question: question, options: options, correctIndex: correctIndex)
+    // ou com resposta certa que NÃO está nos fatos do livro (a IA inventou).
+    func asQuizQuestion(checkingWith livro: Livro) -> QuizQuestion? {
+        let certa = correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let erradas = wrongAnswers.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        let opcoes = [certa] + erradas
+
+        guard !question.isEmpty,
+              erradas.count == 2,
+              !opcoes.contains(where: \.isEmpty),
+              Set(opcoes.map(QuizCheck.normalized)).count == 3, // sem opções repetidas
+              QuizCheck.isInFacts(certa, of: livro)
+        else {
+            print("Quiz: pergunta descartada (\(question) -> \(correctAnswer))")
+            return nil
+        }
+        return QuizQuestion(question: question, options: opcoes, correctIndex: 0)
+    }
+}
+
+// Confere se uma resposta está nos fatos do livro.
+enum QuizCheck {
+    // Minúsculas e sem acento: "João Romão" == "joao romao"
+    static func normalized(_ texto: String) -> String {
+        texto.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+    }
+
+    // A resposta está nos fatos se aparece inteira neles,
+    // ou se todas as palavras importantes dela (mais de 3 letras) aparecem.
+    static func isInFacts(_ resposta: String, of livro: Livro) -> Bool {
+        let fatos = normalized(livro.factsText)
+        let alvo = normalized(resposta)
+        if fatos.contains(alvo) { return true }
+
+        let palavras = alvo
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { $0.count > 3 }
+        return !palavras.isEmpty && palavras.allSatisfy { fatos.contains($0) }
     }
 }

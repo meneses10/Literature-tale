@@ -74,7 +74,8 @@ final class QuizViewModel {
             let resposta = try await sessao.respond(to: Instructions.quizPrompt(about: livro),
                                                     generating: GeneratedQuiz.self,
                                                     options: opcoes)
-            let perguntas = resposta.content.questions.compactMap(\.asQuizQuestion)
+            // Só ficam as perguntas cuja resposta certa está nos fatos do livro
+            let perguntas = resposta.content.questions.compactMap { $0.asQuizQuestion(checkingWith: livro) }
             return perguntas.isEmpty ? nil : perguntas
         } catch {
             // Inclui o cancelamento do vigia
@@ -84,7 +85,20 @@ final class QuizViewModel {
     }
 
     private func finish(_ generated: [QuizQuestion]?, livro: Livro) {
-        let base = generated ?? livro.fallbackQuiz
+        // Se a IA acertou menos de 3, completa com perguntas do quiz fixo
+        var base = generated ?? []
+        for fixa in livro.fallbackQuiz where base.count < livro.fallbackQuiz.count {
+            // Não repete uma pergunta que a IA já fez (mesma resposta certa)
+            let repetida = base.contains {
+                QuizCheck.normalized($0.correctAnswer) == QuizCheck.normalized(fixa.correctAnswer)
+            }
+            if !repetida {
+                base.append(fixa)
+            }
+        }
+        if base.count > livro.fallbackQuiz.count {
+            base = Array(base.prefix(livro.fallbackQuiz.count))
+        }
         // Embaralha as opções para a certa não ficar sempre no mesmo lugar
         questions = base.map { $0.shuffled() }
         currentIndex = 0

@@ -22,8 +22,8 @@ final class DadAnswerViewModel {
 
     // Resposta fixa, usada quando a IA não está disponível ou demora demais
     static func fallbackAnswer(for livro: Livro) -> String {
-        "When I was your age, my teacher wrote about \(livro.title) on the blackboard. " +
-        "It showed me how many different lives can share one small place. " +
+        "When I was a kid, my teacher wrote about \(livro.title) on the blackboard, and back then I didn't get everything. " +
+        "But the older I got, the more I understood it, and its characters still make me curious, a little angry and even fascinated! " +
         "That's why I want you to give your book a chance, Edu."
     }
 
