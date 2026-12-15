@@ -66,7 +66,11 @@ struct High_school: View {
 
                 // Diálogo com o pai (antes e depois da lousa)
                 if !naLousa {
-                    Dialogo(falas: fase == .dialogoInicio ? falasInicio : falasFim) {
+                    // Layout grande: o pai jovem (preto e branco) embaixo à esquerda,
+                    // e o balão ao lado dele, sem cobrir a lousa
+                    Dialogo(falas: fase == .dialogoInicio ? falasInicio : falasFim,
+                            presentDayLayout: true,
+                            balloonArea: PresentDayLayout.schoolBalloonArea) {
                         if fase == .dialogoInicio {
                             mudar(para: .lousa)
                         } else {
@@ -76,8 +80,8 @@ struct High_school: View {
                     }
                     // O .id faz o segundo bloco começar do zero (da primeira fala)
                     .id(fase)
-                    .frame(width: largura * 0.85)
-                    .position(x: largura * 0.5, y: altura * 0.7)
+                    // Ocupa a tela inteira (as posições ficam em PresentDayLayout, no Dialogo.swift)
+                    .frame(width: largura, height: altura)
                     .transition(.opacity)
                 }
 
