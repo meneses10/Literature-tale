@@ -6,11 +6,19 @@ struct House_view: View {
   
     private let falas: [Fala] = [
         .edu("I still don't believe my teacher gave me this book."),
-        .edu("I think I'll give this book to someone else."),
-        .edu("That's a waste of time..."),
-        .pai("My son, you don't undestand a importance to book in your life."),
-        .pai("In my time, that is other thing......"),
-        .pai("")
+        .pai("What happened, Edu?"),
+        .edu("My teacher asked us to read a book for a school project."),
+        .edu("I don't really feel like reading this book."),
+        .pai("Why not?"),
+        .edu("I'd much rather hang out with my friends or play video games."),
+        .edu("Reading is so boring, I don't see anything special about it."),
+        .edu("It won't teach me anything useful."),
+        .pai("Which book did she give you?"),
+        .edu("O Cortiço. Have you ever heard of it?"),
+        .pai("Ahh, I remember the first time I read it..."),
+        .pai("It was back in high school..."),
+        .pai("..............................."),
+        
 
     ]
  

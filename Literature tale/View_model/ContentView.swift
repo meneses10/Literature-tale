@@ -4,6 +4,8 @@ import FoundationModels
 struct ContentView: View {
     @State var estaMudo: Bool = false
     @State var mostrarAboutMe: Bool = false
+    @State private var mostrarAvisoOrientacao = true
+    @State private var opacidadeAviso: Double = 1
     // Controla todas as telas da história (ver Navigation/AppRouter.swift)
     @State private var router = AppRouter()
     @State private var progress = StoryProgress()
@@ -43,16 +45,21 @@ struct ContentView: View {
                             .position(x: largura * 0.95, y: altura * 0.48)
                             .accessibilityHidden(true)
 
-                        // iPad + texto dentro da lousa
-                        VStack(spacing: 10) {
-                            Ipad()
-                            Text("Use this app in landscape right orientation.")
-                                .bold()
-                                .foregroundColor(.white)
-                                .font(.system(size: 22))
-                                .multilineTextAlignment(.center)
+                        // iPad + texto dentro da lousa: somem depois de 7 segundos,
+                        // deixando só os botões na tela.
+                        if mostrarAvisoOrientacao {
+                            VStack(spacing: 10) {
+                                Ipad()
+                                Text("Use this app in landscape right orientation.")
+                                    .bold()
+                                    .foregroundColor(.white)
+                                    .font(.system(size: 22))
+                                    .multilineTextAlignment(.center)
+                            }
+                            .position(x: largura * 0.5, y: altura * 0.46)
+                            .opacity(opacidadeAviso)
+                            .accessibilityHidden(opacidadeAviso == 0)
                         }
-                        .position(x: largura * 0.5, y: altura * 0.46)
 
                         // Botões lado a lado embaixo da lousa
                         HStack(spacing: 40) {
@@ -122,6 +129,15 @@ struct ContentView: View {
                 }
             }
             .ignoresSafeArea()
+            // Depois de 7 segundos, o iPad e o texto somem devagar e sobram só os botões
+            .task {
+                try? await Task.sleep(for: .seconds(5))
+                withAnimation(.easeInOut(duration: reduzirMovimento ? 0.3 : 1.5)) {
+                    opacidadeAviso = 0
+                }
+                try? await Task.sleep(for: .seconds(reduzirMovimento ? 0.3 : 1.5))
+                mostrarAvisoOrientacao = false
+            }
             // Qual tela abrir para cada cena do caminho
             .navigationDestination(for: StoryScene.self) { scene in
                 switch scene {

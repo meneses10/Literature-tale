@@ -8,7 +8,7 @@ struct Cartela_papel_view: View {
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
  
         private let textInTransition: [String] = [
-        "Tempos atuais",
+        "Present times",
         "Street Rui Monte, 227"
     ]
  

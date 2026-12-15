@@ -29,7 +29,7 @@ struct Casa_atual_view: View {
     // A fala final do Edu muda com o resultado do quiz da lousa
     private func makeEndingLines() -> [Fala] {
         let eduLine: Fala = progress.didWellOnQuiz
-            ? .edu("I learned so much about O Cortiço! Maybe my book isn't a waste of time after all.",
+            ? .edu("I din't knew that O Cortiço was so Interesting! Maybe this book isn't a waste of time after all.",
                    expression: .happy)
             : .edu("Wow, there is so much I didn't know about that book! Maybe I should read mine to find out.",
                    expression: .surprised)

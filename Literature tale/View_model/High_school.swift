@@ -18,11 +18,10 @@ struct High_school: View {
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     private let livro = Livro.Cortico
-
     private let falasInicio: [Fala] = [
-        .youngDad("This is the school where I studied, Edu."),
-        .youngDad("It looks so old, Dad!"),
-        .youngDad("Look at the blackboard. One day my teacher wrote about a book there...")
+        .youngDad("What a crazy book!"),
+        .youngDad("I want to see what it's about."),
+        .youngDad("Let me take a look.")
     ]
     private let falasFim: [Fala] = [
         .youngDad("That book changed the way I saw the world."),
@@ -30,7 +29,6 @@ struct High_school: View {
     ]
     private let centroDaLousa = UnitPoint(x: 0.49, y: 0.40)
     private let larguraDaLousa: CGFloat = 0.30
-
     // A explicação e o quiz acontecem na lousa (com zoom)
     private var naLousa: Bool { fase == .lousa || fase == .quiz }
 

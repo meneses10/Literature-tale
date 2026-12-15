@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Cartela_view: View {
-    var texto: String = "Colégio São Luzia, 1980"
+    var texto: String = "High School Santa Luzia, 1980"
     var duracao: Double = 3.5
 
     @State private var textoVisivel = false

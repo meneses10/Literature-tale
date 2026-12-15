@@ -2,7 +2,7 @@ import SwiftUI
 
 // O quiz na lousa, logo depois da explicação do livro.
 // 3 perguntas (da IA ou do quiz fixo), uma por vez.
-// Quem guarda as perguntas e os acertos é o QuizViewModel; esta tela só mostra.
+
 struct Quiz_view: View {
     let livro: Livro
     let quiz: QuizViewModel
