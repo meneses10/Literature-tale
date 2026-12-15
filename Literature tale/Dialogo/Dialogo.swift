@@ -11,6 +11,27 @@ enum PresentDayLayout {
     static let balloonArea = CGRect(x: 0.231, y: 0.314, width: 0.584, height: 0.125)
     // O balão do pai (com o retrato) fica embaixo, à direita, a esta distância da borda de baixo
     static let portraitBalloonBottom: CGFloat = 40
+    // Na escola (1980) o balão fica mais embaixo, ao lado do pai jovem, para não cobrir a lousa
+    static let schoolBalloonArea = CGRect(x: 0.30, y: 0.60, width: 0.50, height: 0.125)
+}
+
+// Onde o corpo está dentro de cada desenho (os SVGs têm espaço vazio em volta).
+// canvas = tamanho do SVG; body = do topo do cabelo até a faixa da cintura.
+// O que fica abaixo da cintura (as mãos) sai para fora da tela, como no Figma.
+struct DrawingBody {
+    let canvas: CGSize
+    let body: CGRect
+
+    // Edu (todas as expressões): SVG de 980 x 980
+    static let edu = DrawingBody(canvas: CGSize(width: 980, height: 980),
+                                 body: CGRect(x: 335, y: 142, width: 465, height: 515))
+    // Pai jovem (Pai_preto_branco): SVG de 366 x 579
+    static let youngDad = DrawingBody(canvas: CGSize(width: 366, height: 579),
+                                      body: CGRect(x: 32, y: 0, width: 299, height: 514))
+
+    static func of(image: String) -> DrawingBody {
+        image == "Pai_preto_branco" ? .youngDad : .edu
+    }
 }
  
 struct Dialogo: View {
@@ -19,6 +40,8 @@ struct Dialogo: View {
     // O Dialogo precisa ocupar a tela inteira: .frame(width: largura, height: altura).
     // false = layout de sempre (personagens pequenos, balão em cima deles), usado em 1980.
     var presentDayLayout = false
+    // Onde fica o balão no layout grande (a cena da escola usa PresentDayLayout.schoolBalloonArea)
+    var balloonArea: CGRect = PresentDayLayout.balloonArea
     let aoTerminar: () -> Void
  
     @State private var indice = 0
@@ -58,7 +81,7 @@ struct Dialogo: View {
         GeometryReader { geo in
             let width = geo.size.width
             let height = geo.size.height
-            let area = PresentDayLayout.balloonArea
+            let area = balloonArea
             let falaAtual = falas[indice]
  
             ZStack(alignment: .topLeading) {
@@ -177,31 +200,23 @@ struct PersonagemBolinha: View {
     // Altura do corpo do personagem na tela. nil = tamanho pequeno (190) com o nome embaixo.
     var height: CGFloat? = nil
  
-    // Onde o corpo do Edu está dentro do desenho (os SVGs do Edu têm 980 x 980
-    // e bastante espaço vazio em volta): de 335 a 800 na horizontal e, na vertical,
-    // do topo do cabelo (142) até a faixa da cintura (657). A mão, que desce mais,
-    // fica para fora da tela, como no Figma.
-    private let canvas: CGFloat = 980
-    private let bodyLeft: CGFloat = 335
-    private let bodyRight: CGFloat = 800
-    private let bodyTop: CGFloat = 142
-    private let bodyBottom: CGFloat = 657
- 
     var body: some View {
         if let height, let desenho = image ?? personagem.image {
             // Personagem grande (como no Figma): o desenho fica com a altura pedida
             // e as margens vazias do SVG são descontadas, para o corpo encostar
             // na borda de baixo da tela.
-            let scale = height / (bodyBottom - bodyTop)
-            let side = canvas * scale
+            let box = DrawingBody.of(image: desenho)
+            let scale = height / box.body.height
             Image(desenho)
                 .resizable()
                 .scaledToFit()
-                .frame(width: side, height: side)
-                .padding(.top, -bodyTop * scale)
-                .padding(.bottom, -(canvas - bodyBottom) * scale)
-                .padding(.leading, -bodyLeft * scale)
-                .padding(.trailing, -(canvas - bodyRight) * scale)
+                .frame(width: box.canvas.width * scale, height: box.canvas.height * scale)
+                // Desconta as margens vazias do SVG: o corpo encosta nas bordas
+                .padding(.top, -box.body.minY * scale)
+                .padding(.bottom, -(box.canvas.height - box.body.maxY) * scale)
+                .padding(.leading, -box.body.minX * scale)
+                .padding(.trailing, -(box.canvas.width - box.body.maxX) * scale)
+                .grayscale(personagem.blackAndWhite ? 1 : 0)
                 .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
                 .accessibilityHidden(true)
         } else {
@@ -218,6 +233,7 @@ struct PersonagemBolinha: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 190, height: 190)
+                    .grayscale(personagem.blackAndWhite ? 1 : 0)
                     .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
             } else {
                 // Personagem ainda sem desenho: bolinha colorida
