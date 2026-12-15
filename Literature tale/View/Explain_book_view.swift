@@ -43,7 +43,6 @@ struct ExplainBook: View {
                             .minimumScaleFactor(0.6)
                             .animation(.easeOut(duration: 0.2), value: narrator.text)
                     }
-
                     if narrator.finished && !livro.hardWords.isEmpty {
                         palavrasDificeis(largura: largura)
                             .transition(.opacity)

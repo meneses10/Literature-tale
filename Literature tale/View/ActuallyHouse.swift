@@ -85,10 +85,7 @@ struct Casa_atual_view: View {
                     Dad_answer_view(answer: dadAnswer) {
                         change(to: .ending)
                     }
-                    .frame(width: geo.size.width * 0.85)
-                    // Mesma posição do diálogo: preso embaixo, na altura do Edu
-                    .padding(.bottom, geo.size.height * 0.06)
-                    .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
+                    .frame(width: geo.size.width, height: geo.size.height)
                 }
                 .ignoresSafeArea()
                 .transition(.opacity)

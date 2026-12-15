@@ -7,7 +7,11 @@ struct House_view: View {
     private let falas: [Fala] = [
         .edu("I still don't believe my teacher gave me this book."),
         .edu("I think I'll give this book to someone else."),
-        .pai("That's a waste of time...")
+        .edu("That's a waste of time..."),
+        .pai("My son, you don't undestand a importance to book in your life."),
+        .pai("In my time, that is other thing......"),
+        .pai("")
+
     ]
  
     var body: some View {
@@ -59,14 +63,12 @@ struct House_view: View {
                     .accessibilityHidden(true)
  
                 // Edu (esquerda) e o pai (direita) + balão de fala
-                Dialogo(falas: falas) { //O primeiro falas é refêrencia ao arquivo DIALOGO com a variável Fala que 'carrega' atributos de do arquivo FALA
+                Dialogo(falas: falas, presentDayLayout: true) { //O primeiro falas é refêrencia ao arquivo DIALOGO com a variável Fala que 'carrega' atributos de do arquivo FALA
                     router.go(to: .schoolCard)
                 }
-                .frame(width: largura * 0.85)
-                // Preso embaixo da tela: a fileira do Edu e do pai não pula
-                // quando o balão muda de tamanho; o balão do Edu cresce para cima.
-                .padding(.bottom, altura * 0.06)
-                .frame(width: largura, height: altura, alignment: .bottom)
+                // Ocupa a tela inteira: as posições (Edu grande embaixo, balão no alto)
+                // ficam em PresentDayLayout, no arquivo Dialogo.swift
+                .frame(width: largura, height: altura)
             }
         }
         .ignoresSafeArea()

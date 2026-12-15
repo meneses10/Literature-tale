@@ -1,8 +1,24 @@
 import SwiftUI
  
+// Posições das cenas dos tempos atuais, medidas no Figma "Casa moderna".
+// Tudo em fração da tela (0.5 = metade da largura ou da altura).
+enum PresentDayLayout {
+    // Altura do corpo do Edu (ele encosta na borda de baixo)
+    static let characterHeight: CGFloat = 0.54
+    // Distância do Edu até a borda esquerda
+    static let sideMargin: CGFloat = 0.075
+    // Retângulo onde fica o balão do Edu (x, y do canto de cima à esquerda, largura, altura)
+    static let balloonArea = CGRect(x: 0.231, y: 0.314, width: 0.584, height: 0.125)
+    // O balão do pai (com o retrato) fica embaixo, à direita, a esta distância da borda de baixo
+    static let portraitBalloonBottom: CGFloat = 40
+}
  
 struct Dialogo: View {
     let falas: [Fala]
+    // true = layout das cenas atuais (Edu grande embaixo e balão no retângulo do Figma).
+    // O Dialogo precisa ocupar a tela inteira: .frame(width: largura, height: altura).
+    // false = layout de sempre (personagens pequenos, balão em cima deles), usado em 1980.
+    var presentDayLayout = false
     let aoTerminar: () -> Void
  
     @State private var indice = 0
@@ -29,45 +45,82 @@ struct Dialogo: View {
     var body: some View {
         if falas.isEmpty {
             EmptyView()
+        } else if presentDayLayout {
+            presentDayBody
         } else {
+            classicBody
+        }
+    }
+ 
+    // Cenas atuais: o Edu grande embaixo à esquerda, o balão do Edu no retângulo
+    // do Figma (no alto) e o balão do pai, com o retrato, embaixo à direita.
+    private var presentDayBody: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            let height = geo.size.height
+            let area = PresentDayLayout.balloonArea
             let falaAtual = falas[indice]
-            let naEsquerda = falaAtual.personagem.lado == .esquerda
  
-            // Quem tem retrato (o pai) fala na mesma fileira do Edu, na altura dele.
-            // Os outros falam num balão em cima da fileira.
-            let comRetrato = falaAtual.personagem.portrait != nil
- 
-            VStack(alignment: naEsquerda ? .leading : .trailing, spacing: 18) {
-                if !comRetrato {
-                    BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
-                        // Afasta o balão da borda para o rabinho apontar para a bolinha
-                        .padding(naEsquerda ? Edge.Set.leading : Edge.Set.trailing, 70)
-                }
- 
+            ZStack(alignment: .topLeading) {
+                // Personagens de corpo inteiro, encostados embaixo
                 HStack(alignment: .bottom) {
-                    // Personagens da esquerda
                     ForEach(personagensDeCorpoInteiro.filter { $0.lado == .esquerda }, id: \.self) { p in
-                        bolinha(p, falando: p == falaAtual.personagem)
-                    }
-                    // Balão com retrato de quem fala na esquerda
-                    if comRetrato && naEsquerda {
-                        BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
+                        bolinha(p, falando: p == falaAtual.personagem,
+                                height: height * PresentDayLayout.characterHeight)
                     }
                     Spacer()
-                    // Balão com retrato de quem fala na direita (o pai)
-                    if comRetrato && !naEsquerda {
-                        BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
-                    }
-                    // Personagens da direita
                     ForEach(personagensDeCorpoInteiro.filter { $0.lado == .direita }, id: \.self) { p in
-                        bolinha(p, falando: p == falaAtual.personagem)
+                        bolinha(p, falando: p == falaAtual.personagem,
+                                height: height * PresentDayLayout.characterHeight)
                     }
                 }
+                .padding(.horizontal, width * PresentDayLayout.sideMargin)
+                .frame(width: width, height: height, alignment: .bottom)
+ 
+                if falaAtual.personagem.portrait != nil {
+                    // Balão do pai com o retrato: embaixo, à direita
+                    BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
+                        .padding(.trailing, width * PresentDayLayout.sideMargin)
+                        .padding(.bottom, PresentDayLayout.portraitBalloonBottom)
+                        .frame(width: width, height: height, alignment: .bottomTrailing)
+                } else {
+                    // Balão do Edu: no retângulo do Figma
+                    BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar,
+                                width: width * area.width, compact: true)
+                        .offset(x: width * area.minX, y: height * area.minY)
+                }
             }
-            .frame(maxWidth: .infinity, alignment: naEsquerda ? .leading : .trailing)
-            // Toque mágico do VoiceOver (dois dedos, dois toques) também avança
-            .accessibilityAction(.magicTap) { avancar() }
         }
+        // Toque mágico do VoiceOver (dois dedos, dois toques) também avança
+        .accessibilityAction(.magicTap) { avancar() }
+    }
+ 
+    // Layout de sempre (cena de 1980): personagens pequenos e o balão em cima deles
+    private var classicBody: some View {
+        let falaAtual = falas[indice]
+        let naEsquerda = falaAtual.personagem.lado == .esquerda
+ 
+        return VStack(alignment: naEsquerda ? .leading : .trailing, spacing: 18) {
+            BalaoDeFala(fala: falaAtual, ehUltima: ehUltima, avancar: avancar)
+                // Afasta o balão da borda para o rabinho apontar para a bolinha
+                .padding(naEsquerda ? Edge.Set.leading : Edge.Set.trailing,
+                         falaAtual.personagem.portrait == nil ? 70 : 0)
+ 
+            HStack(alignment: .bottom) {
+                // Personagens da esquerda
+                ForEach(personagensDeCorpoInteiro.filter { $0.lado == .esquerda }, id: \.self) { p in
+                    bolinha(p, falando: p == falaAtual.personagem)
+                }
+                Spacer()
+                // Personagens da direita
+                ForEach(personagensDeCorpoInteiro.filter { $0.lado == .direita }, id: \.self) { p in
+                    bolinha(p, falando: p == falaAtual.personagem)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: naEsquerda ? .leading : .trailing)
+        // Toque mágico do VoiceOver (dois dedos, dois toques) também avança
+        .accessibilityAction(.magicTap) { avancar() }
     }
  
     // O desenho atual de um personagem: a última expressão que ele usou
@@ -78,12 +131,14 @@ struct Dialogo: View {
         return ultimaExpressao?.expression ?? p.image
     }
  
-    private func bolinha(_ p: Personagem, falando: Bool) -> some View {
-        PersonagemBolinha(personagem: p, image: imagem(de: p))
+    // height: altura do corpo (Edu grande). nil = tamanho pequeno de sempre.
+    private func bolinha(_ p: Personagem, falando: Bool, height: CGFloat? = nil) -> some View {
+        PersonagemBolinha(personagem: p, image: imagem(de: p), height: height)
             // Quem não está falando fica mais apagado
             .opacity(falando ? 1 : 0.55)
-            // Pulinho de quem fala (desligado com Reduce Motion)
-            .offset(y: falando && pulando ? -16 : 0)
+            // Pulinho de quem fala (desligado com Reduce Motion).
+            // O Edu grande não pula: ele é cortado pela borda da tela.
+            .offset(y: falando && pulando && height == nil ? -16 : 0)
             .animation(.spring(response: 0.25, dampingFraction: 0.5), value: pulando)
     }
  
@@ -119,8 +174,43 @@ struct PersonagemBolinha: View {
     let personagem: Personagem
     // Desenho a mostrar (ex.: Edu feliz). Se for nil, usa o do personagem.
     var image: String? = nil
+    // Altura do corpo do personagem na tela. nil = tamanho pequeno (190) com o nome embaixo.
+    var height: CGFloat? = nil
+ 
+    // Onde o corpo do Edu está dentro do desenho (os SVGs do Edu têm 980 x 980
+    // e bastante espaço vazio em volta): de 335 a 800 na horizontal e, na vertical,
+    // do topo do cabelo (142) até a faixa da cintura (657). A mão, que desce mais,
+    // fica para fora da tela, como no Figma.
+    private let canvas: CGFloat = 980
+    private let bodyLeft: CGFloat = 335
+    private let bodyRight: CGFloat = 800
+    private let bodyTop: CGFloat = 142
+    private let bodyBottom: CGFloat = 657
  
     var body: some View {
+        if let height, let desenho = image ?? personagem.image {
+            // Personagem grande (como no Figma): o desenho fica com a altura pedida
+            // e as margens vazias do SVG são descontadas, para o corpo encostar
+            // na borda de baixo da tela.
+            let scale = height / (bodyBottom - bodyTop)
+            let side = canvas * scale
+            Image(desenho)
+                .resizable()
+                .scaledToFit()
+                .frame(width: side, height: side)
+                .padding(.top, -bodyTop * scale)
+                .padding(.bottom, -(canvas - bodyBottom) * scale)
+                .padding(.leading, -bodyLeft * scale)
+                .padding(.trailing, -(canvas - bodyRight) * scale)
+                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+                .accessibilityHidden(true)
+        } else {
+            smallCharacter
+        }
+    }
+ 
+    // Tamanho pequeno de sempre: desenho (ou bolinha) com o nome embaixo
+    private var smallCharacter: some View {
         VStack(spacing: 6) {
             if let desenho = image ?? personagem.image {
                 // Personagem com desenho (ex.: Edu)
@@ -155,6 +245,10 @@ struct BalaoDeFala: View {
     let fala: Fala
     let ehUltima: Bool
     let avancar: () -> Void
+    // Largura total do balão (com o retrato, quando tiver)
+    var width: CGFloat = 520
+    // true = balão mais baixo, com o botão no meio do lado direito (cenas atuais)
+    var compact = false
  
     private var naEsquerda: Bool { fala.personagem.lado == .esquerda }
  
@@ -192,7 +286,6 @@ struct BalaoDeFala: View {
         .accessibilityHint(ehUltima ? "Goes to the next scene" : "Shows the next line of the conversation")
     }
  
-    // Balão branco com o personagem de corpo inteiro embaixo (Edu, pai jovem)
     private var balaoSimples: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(fala.personagem.nome)
@@ -203,10 +296,12 @@ struct BalaoDeFala: View {
         }
         // VoiceOver lê "Nome, texto" como um elemento só
         .accessibilityElement(children: .combine)
-        .padding(.horizontal, 28)
-        .padding(.top, 22)
-        .padding(.bottom, 52) // espaço para o botão no canto
-        .frame(width: 520, alignment: .leading)
+        .padding(.leading, 28)
+        // Espaço para o botão: no canto de baixo, ou no meio da direita (compacto)
+        .padding(.trailing, compact ? 84 : 28)
+        .padding(.top, compact ? 18 : 22)
+        .padding(.bottom, compact ? 18 : 52)
+        .frame(width: width, alignment: .leading)
         .background {
             ZStack(alignment: naEsquerda ? .bottomLeading : .bottomTrailing) {
                 RoundedRectangle(cornerRadius: 28)
@@ -220,7 +315,7 @@ struct BalaoDeFala: View {
             }
             .shadow(color: .black.opacity(0.18), radius: 10, y: 5)
         }
-        .overlay(alignment: .bottomTrailing) {
+        .overlay(alignment: compact ? .trailing : .bottomTrailing) {
             botaoAvancar(cor: .corFonteInicio)
                 .padding(12)
         }

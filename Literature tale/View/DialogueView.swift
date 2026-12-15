@@ -46,18 +46,16 @@ struct Dialogue_scene_view<Decoration: View, Destination: View>: View {
  
                 // 3. Personagens + balão de fala
                 if !dialogueHidden {
-                    Dialogo(falas: lines) {
+                    Dialogo(falas: lines, presentDayLayout: true) {
                         if hasNextScene {
                             goToNextScene = true
                         } else {
                             onFinish()
                         }
                     }
-                    .frame(width: width * 0.85)
-                    // Preso embaixo da tela: a fileira do Edu e do pai não pula
-                    // quando o balão muda de tamanho; o balão do Edu cresce para cima.
-                    .padding(.bottom, height * 0.06)
-                    .frame(width: width, height: height, alignment: .bottom)
+                    // Ocupa a tela inteira: as posições (Edu grande embaixo, balão no alto)
+                    // ficam em PresentDayLayout, no arquivo Dialogo.swift
+                    .frame(width: width, height: height)
                     .transition(.opacity)
                 }
             }

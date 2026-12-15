@@ -1,48 +1,55 @@
 import SwiftUI
- 
-// A resposta do pai (gerada pela IA) para a pergunta do Edu, na cena final.
-// Usa o mesmo balão com retrato do Dialogo, para parecer uma fala normal do pai,
-// mas o texto vai aparecendo aos poucos enquanto a IA escreve.
+
 struct Dad_answer_view: View {
     let answer: DadAnswerViewModel
     let aoTerminar: () -> Void
  
     var body: some View {
-        // Edu (ouvindo, mais apagado) e o balão do pai na mesma fileira, na altura do Edu
-        HStack(alignment: .bottom) {
-            PersonagemBolinha(personagem: .edu)
-                .opacity(0.55)
-            Spacer()
-            PortraitBalloon(personagem: .pai, portrait: Personagem.pai.portrait ?? "Dad_portrait") {
-                if answer.answer.isEmpty {
-                    ProgressView("Dad is thinking...")
-                        .tint(.black)
-                        .foregroundStyle(.black)
-                        .font(.system(size: 22))
-                } else {
-                    Text(answer.answer)
-                        .font(.system(size: 26))
-                        .foregroundStyle(.black)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .animation(.easeOut(duration: 0.2), value: answer.answer)
-                }
-            } nextButton: {
-                if answer.finished {
-                    Button(action: aoTerminar) {
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 52, height: 52)
-                            .background(Color.portraitPurple, in: Circle())
+        GeometryReader { geo in
+            let width = geo.size.width
+            let height = geo.size.height
+ 
+            ZStack(alignment: .topLeading) {
+                // Edu grande, ouvindo (mais apagado), encostado embaixo
+                PersonagemBolinha(personagem: .edu, height: height * PresentDayLayout.characterHeight)
+                    .opacity(0.55)
+                    .padding(.leading, width * PresentDayLayout.sideMargin)
+                    .frame(width: width, height: height, alignment: .bottomLeading)
+ 
+                // Balão do pai com o retrato: embaixo, à direita (igual no diálogo)
+                PortraitBalloon(personagem: .pai, portrait: Personagem.pai.portrait ?? "Dad_portrait") {
+                    if answer.answer.isEmpty {
+                        ProgressView("Dad is thinking...")
+                            .tint(.black)
+                            .foregroundStyle(.black)
+                            .font(.system(size: 22))
+                    } else {
+                        Text(answer.answer)
+                            .font(.system(size: 26))
+                            .foregroundStyle(.black)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .animation(.easeOut(duration: 0.2), value: answer.answer)
                     }
-                    .accessibilityLabel("Next line")
-                    .accessibilityHint("Shows the next line of the conversation")
-                    .transition(.opacity)
+                } nextButton: {
+                    if answer.finished {
+                        Button(action: aoTerminar) {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 22, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 52, height: 52)
+                                .background(Color.portraitPurple, in: Circle())
+                        }
+                        .accessibilityLabel("Next line")
+                        .accessibilityHint("Shows the next line of the conversation")
+                        .transition(.opacity)
+                    }
                 }
+                .animation(.easeInOut, value: answer.finished)
+                .padding(.trailing, width * PresentDayLayout.sideMargin)
+                .padding(.bottom, PresentDayLayout.portraitBalloonBottom)
+                .frame(width: width, height: height, alignment: .bottomTrailing)
             }
-            .animation(.easeInOut, value: answer.finished)
         }
-        .frame(maxWidth: .infinity, alignment: .trailing)
         .accessibilityAction(.magicTap) {
             if answer.finished { aoTerminar() }
         }
@@ -62,7 +69,6 @@ struct Dad_answer_view: View {
         Dad_answer_view(answer: resposta) {
             print("Próxima fala")
         }
-        .frame(width: 1000)
     }
     .onAppear { resposta.prepare(.Cortico) }
 }
